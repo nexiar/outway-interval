@@ -55,5 +55,5 @@ Each segment takes:
 
 ## Mobile Phone Access & HTTPS Note
 
-- Over local Wi-Fi (`http://<your-mac-ip>:8080`), the timer, phase colors, and Web Audio 3-2-1 beeps/chimes all work cleanly.
-- Browsers restrict **Screen Wake Lock** and **Add to Home Screen (PWA)** to `localhost` or **HTTPS**. To enable those on your phone over the network, put port `8080` behind HTTPS (for example via Tailscale HTTPS, Caddy, or a hosted deployment).
+- **Free HTTPS via GitHub Pages**: Pushing to `main` automatically runs all tests, exports `data/schedules/*.json` via Python, and deploys the PWA to `https://nexiar.github.io/outway-interval/` (with full HTTPS, **Screen Wake Lock**, and **Add to Home Screen** support).
+- **Local Wi-Fi (`http://<your-mac-ip>:8080`)**: The timer, phase colors, and Web Audio 3-2-1 beeps/chimes all work over plain HTTP; browsers restrict Screen Wake Lock and PWA install to `localhost` or HTTPS.

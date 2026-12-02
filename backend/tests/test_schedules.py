@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import DEFAULT_SCHEDULES_DIR
+from app.export_static import export_static_schedules
 from app.main import create_app
 from app.repositories import JsonFileScheduleRepository
 
@@ -179,3 +180,24 @@ class TestSchedulesApi:
         client = self._make_client()
         response = client.get("/api/v1/schedules/..%2Fetc%2Fpasswd")
         assert response.status_code == 404
+
+
+@pytest.mark.unit
+class TestStaticExport:
+    def test_exports_summaries_and_details_matching_api(self, tmp_path: Path) -> None:
+        count = export_static_schedules(DEFAULT_SCHEDULES_DIR, tmp_path)
+        assert count >= 2
+
+        summaries = json.loads((tmp_path / "schedules.json").read_text(encoding="utf-8"))
+        ids = {item["id"] for item in summaries}
+        assert "interval1" in ids
+        assert "interval2_hills" in ids
+
+        detail = json.loads(
+            (tmp_path / "schedules" / "interval1.json").read_text(encoding="utf-8")
+        )
+        assert detail["id"] == "interval1"
+        assert detail["total_duration_seconds"] == 2280
+        assert detail["segments"][2]["start_seconds"] == 720
+        assert detail["segments"][2]["end_seconds"] == 960
+

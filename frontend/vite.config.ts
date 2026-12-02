@@ -3,7 +3,10 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+const base = process.env.VITE_BASE_PATH || "/";
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     tailwindcss(),
@@ -17,6 +20,8 @@ export default defineConfig({
         background_color: "#0f172a",
         display: "standalone",
         orientation: "portrait",
+        start_url: base,
+        scope: base,
         icons: [
           {
             src: "icon.svg",
@@ -30,7 +35,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,png,ico}"],
         runtimeCaching: [
           {
-            urlPattern: /^\/api\/v1\/schedules/,
+            urlPattern: /\/(?:api\/v1|static-api)\/schedules/,
             handler: "NetworkFirst",
             options: {
               cacheName: "schedules-api-cache",
