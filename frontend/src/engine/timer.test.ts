@@ -10,6 +10,8 @@ import {
   formatRemainingMs,
   pauseWorkout,
   resumeWorkout,
+  seekWithinSegment,
+  seekWorkout,
   skipNextSegment,
   skipPreviousSegment,
   skipReadyCountdown,
@@ -117,9 +119,10 @@ describe("drift-free workout progression", () => {
     const t0 = 10_000;
     const state = skipReadyCountdown(t0);
 
-    // Jump straight to 75 seconds in (15s into Fartblock 1) as if tab was backgrounded
+    // Jump straight to 75 seconds in (exact 50% of 150s workout, 15s into Fartblock 1)
     const mid = evaluateTimer(state, sampleSchedule, t0 + 75_000);
     expect(mid.snapshot.status).toBe("running");
+    expect(mid.snapshot.totalProgress).toBeCloseTo(0.5, 5);
     expect(mid.snapshot.currentSegmentIndex).toBe(1);
     expect(mid.snapshot.currentSegment.name).toBe("Fartblock 1");
     expect(mid.snapshot.nextSegment?.name).toBe("Cooldown");
@@ -200,6 +203,66 @@ describe("skip controls", () => {
     snap = evaluateTimer(state, sampleSchedule, t0 + 11_000).snapshot;
     expect(snap.currentSegmentIndex).toBe(0);
     expect(snap.totalElapsedMs).toBe(0);
+  });
+});
+
+describe("scrubbing / seeking", () => {
+  it("seeks forward and backward across the full session while running", () => {
+    const t0 = 50_000;
+    let state = skipReadyCountdown(t0);
+
+    // Drag slider to 75s (50% of 150s workout -> middle of Fartblock 1)
+    state = seekWorkout(state, sampleSchedule, 75_000, t0 + 5_000);
+    let snap = evaluateTimer(state, sampleSchedule, t0 + 5_000).snapshot;
+    expect(snap.status).toBe("running");
+    expect(snap.totalElapsedMs).toBe(75_000);
+    expect(snap.totalProgress).toBeCloseTo(0.5, 5);
+    expect(snap.currentSegmentIndex).toBe(1);
+
+    // Verify timer keeps ticking normally after seek
+    snap = evaluateTimer(state, sampleSchedule, t0 + 7_000).snapshot;
+    expect(snap.totalElapsedMs).toBe(77_000);
+
+    // Drag backward to 10s (back into Warmup Walk)
+    state = seekWorkout(state, sampleSchedule, 10_000, t0 + 7_000);
+    snap = evaluateTimer(state, sampleSchedule, t0 + 7_000).snapshot;
+    expect(snap.currentSegmentIndex).toBe(0);
+    expect(snap.totalElapsedMs).toBe(10_000);
+  });
+
+  it("preserves paused state when seeking and clamps bounds", () => {
+    const t0 = 60_000;
+    let state = pauseWorkout(skipReadyCountdown(t0), sampleSchedule, t0 + 5_000);
+
+    state = seekWorkout(state, sampleSchedule, 100_000, t0 + 6_000);
+    let snap = evaluateTimer(state, sampleSchedule, t0 + 20_000).snapshot;
+    expect(snap.status).toBe("paused");
+    expect(snap.totalElapsedMs).toBe(100_000);
+    expect(snap.currentSegmentIndex).toBe(2);
+
+    // Negative seek clamps to 0
+    state = seekWorkout(state, sampleSchedule, -5_000, t0 + 21_000);
+    snap = evaluateTimer(state, sampleSchedule, t0 + 21_000).snapshot;
+    expect(snap.totalElapsedMs).toBe(0);
+
+    // Seeking to end completes the workout
+    state = seekWorkout(state, sampleSchedule, 150_000, t0 + 22_000);
+    snap = evaluateTimer(state, sampleSchedule, t0 + 22_000).snapshot;
+    expect(snap.status).toBe("completed");
+  });
+
+  it("seeks within the current segment without losing segment context", () => {
+    const t0 = 70_000;
+    // Start in segment 1 (60s..90s, duration 30s)
+    let state = seekWorkout(skipReadyCountdown(t0), sampleSchedule, 65_000, t0);
+
+    // Scrub to 25s into segment 1 (5s remaining -> pre-transition warning active)
+    state = seekWithinSegment(state, sampleSchedule, 25_000, t0 + 1_000);
+    const snap = evaluateTimer(state, sampleSchedule, t0 + 1_000).snapshot;
+    expect(snap.currentSegmentIndex).toBe(1);
+    expect(snap.totalElapsedMs).toBe(85_000);
+    expect(snap.segmentRemainingSeconds).toBe(5);
+    expect(snap.isPreTransitionWarning).toBe(true);
   });
 });
 

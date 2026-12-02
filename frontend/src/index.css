@@ -94,3 +94,22 @@ dialog::backdrop {
   }
 }
 
+/* Pre-transition Up Next card rising smoothly into center of screen */
+@keyframes up-next-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 72px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.up-next-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: up-next-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+

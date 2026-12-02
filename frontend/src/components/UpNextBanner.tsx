@@ -6,24 +6,29 @@ import type { SegmentDetail } from "../types/schedule";
 
 interface UpNextBannerProps {
   nextSegment: SegmentDetail | null;
-  isWarning: boolean;
+  hidden?: boolean;
 }
 
-export function UpNextBanner({ nextSegment, isWarning }: UpNextBannerProps) {
+/**
+ * Compact docked preview of the upcoming segment shown during normal running.
+ * Fades out smoothly while the elevated center spotlight takes over in the final 10 seconds.
+ */
+export function UpNextBanner({ nextSegment, hidden = false }: UpNextBannerProps) {
+  const visibilityClass = hidden
+    ? "pointer-events-none opacity-0 scale-95"
+    : "opacity-100 scale-100";
+
   if (!nextSegment) {
     return (
       <div
-        className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 transition-all ${
-          isWarning
-            ? "animate-pulse border-white bg-white/20 shadow-lg"
-            : "border-white/20 bg-black/25"
-        }`}
+        aria-hidden={hidden}
+        className={`flex items-center justify-between gap-3 rounded-2xl border border-white/20 bg-black/25 px-4 py-3.5 transition-[opacity,transform] duration-300 ${visibilityClass}`}
       >
         <div className="flex items-center gap-2.5">
           <Flag className="h-5 w-5 text-white/90" aria-hidden="true" />
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-white/75">
-              {isWarning ? "Almost Done" : "Up Next"}
+              Up Next
             </p>
             <p className="text-base font-bold text-white">Workout Complete</p>
           </div>
@@ -36,16 +41,13 @@ export function UpNextBanner({ nextSegment, isWarning }: UpNextBannerProps) {
 
   return (
     <div
-      className={`rounded-2xl border px-4 py-3.5 transition-all ${
-        isWarning
-          ? "animate-pulse border-white bg-white/22 shadow-lg shadow-black/30 ring-2 ring-white/50"
-          : "border-white/20 bg-black/25"
-      }`}
+      aria-hidden={hidden}
+      className={`rounded-2xl border border-white/20 bg-black/25 px-4 py-3.5 transition-[opacity,transform] duration-300 ${visibilityClass}`}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/80">
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          {isWarning ? "Switching Soon" : "Up Next"}
+          Up Next
         </span>
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-white/90">
           <span
@@ -65,6 +67,104 @@ export function UpNextBanner({ nextSegment, isWarning }: UpNextBannerProps) {
           {nextSegment.target_speed}
         </span>
       </div>
+    </div>
+  );
+}
+
+interface UpNextSpotlightProps {
+  nextSegment: SegmentDetail | null;
+  secondsRemaining: number;
+}
+
+/**
+ * Large, treadmill-readable takeover card that rises smoothly to the center of the screen
+ * during the final 10 seconds before a segment change.
+ */
+export function UpNextSpotlight({
+  nextSegment,
+  secondsRemaining,
+}: UpNextSpotlightProps) {
+  const isFinalCountdown = secondsRemaining <= 3;
+
+  if (!nextSegment) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="up-next-rise w-full rounded-3xl border-2 border-white/75 bg-slate-950/55 p-6 text-center text-white shadow-2xl shadow-black/45 backdrop-blur-xl"
+      >
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/25 px-3.5 py-1 text-xs font-extrabold uppercase tracking-widest text-emerald-200">
+          <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+          Finish In
+        </span>
+
+        <div
+          className={`mt-2 text-7xl leading-none font-black tabular-nums tracking-tight ${
+            isFinalCountdown ? "text-amber-300" : "text-white"
+          }`}
+        >
+          {secondsRemaining}
+        </div>
+
+        <p className="mt-3 text-2xl font-black text-white">Workout Complete</p>
+        <p className="mt-1 text-sm font-medium text-white/80">Strong finish!</p>
+      </div>
+    );
+  }
+
+  const nextTheme = PHASE_THEMES[nextSegment.phase];
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="up-next-rise w-full rounded-3xl border-2 border-white/75 bg-slate-950/55 p-6 text-center text-white shadow-2xl shadow-black/45 backdrop-blur-xl"
+    >
+      <div className="flex items-center justify-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-widest text-white">
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          Switch In
+        </span>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold uppercase tracking-wider ${nextTheme.badgeBg}`}
+        >
+          <span
+            className={`h-2 w-2 rounded-full ${nextTheme.barColor}`}
+            aria-hidden="true"
+          />
+          {nextTheme.label}
+        </span>
+      </div>
+
+      {/* Countdown seconds until switch */}
+      <div
+        className={`mt-3 text-7xl leading-none font-black tabular-nums tracking-tight transition-colors ${
+          isFinalCountdown ? "text-amber-300" : "text-white"
+        }`}
+      >
+        {secondsRemaining}
+      </div>
+
+      {/* Prominent next speed target */}
+      <div className="mt-4 rounded-2xl border border-white/25 bg-black/25 px-5 py-5">
+        <p className="text-xs font-bold uppercase tracking-widest text-white/75">
+          Next Speed
+        </p>
+        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-3">
+          <Gauge className="h-8 w-8 shrink-0 text-amber-300" aria-hidden="true" />
+          <span className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl">
+            {nextSegment.target_speed}
+          </span>
+        </div>
+      </div>
+
+      {/* Concise next segment label + duration */}
+      <p className="mt-4 text-lg font-bold leading-snug text-white">
+        {nextSegment.name}
+      </p>
+      <p className="mt-0.5 text-sm font-semibold tabular-nums text-white/80">
+        {formatClock(nextSegment.duration_seconds)}
+      </p>
     </div>
   );
 }

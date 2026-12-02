@@ -178,6 +178,50 @@ export function skipPreviousSegment(
   return jumpToElapsed(current, targetElapsedMs, nowMs);
 }
 
+/**
+ * Jump directly to an arbitrary elapsed position in the workout (e.g. scrubbing the session slider).
+ * Preserves paused state when paused; otherwise continues running smoothly from the new time.
+ */
+export function seekWorkout(
+  state: TimerState,
+  schedule: ScheduleDetail,
+  targetElapsedMs: number,
+  nowMs: number,
+): TimerState {
+  const { state: current } = evaluateTimer(state, schedule, nowMs);
+  const totalDurationMs = schedule.total_duration_seconds * 1000;
+  const clampedMs = Math.min(Math.max(0, targetElapsedMs), totalDurationMs);
+
+  if (clampedMs >= totalDurationMs) {
+    return {
+      status: "completed",
+      readyRemainingMs: 0,
+      elapsedMs: totalDurationMs,
+      anchorTimestampMs: null,
+      anchorOffsetMs: totalDurationMs,
+      pausedFrom: null,
+    };
+  }
+
+  return jumpToElapsed(current, clampedMs, nowMs);
+}
+
+/**
+ * Jump to an elapsed offset within the current segment (e.g. scrubbing the segment slider).
+ */
+export function seekWithinSegment(
+  state: TimerState,
+  schedule: ScheduleDetail,
+  targetSegmentElapsedMs: number,
+  nowMs: number,
+): TimerState {
+  const { state: current, snapshot } = evaluateTimer(state, schedule, nowMs);
+  const segStartMs = snapshot.currentSegment.start_seconds * 1000;
+  const segDurationMs = snapshot.currentSegment.duration_seconds * 1000;
+  const clampedOffsetMs = Math.min(Math.max(0, targetSegmentElapsedMs), segDurationMs);
+  return seekWorkout(current, schedule, segStartMs + clampedOffsetMs, nowMs);
+}
+
 function jumpToElapsed(state: TimerState, targetElapsedMs: number, nowMs: number): TimerState {
   if (state.status === "paused") {
     return {

@@ -7,6 +7,8 @@ import {
   evaluateTimer,
   pauseWorkout,
   resumeWorkout,
+  seekWithinSegment,
+  seekWorkout,
   skipNextSegment,
   skipPreviousSegment,
   skipReadyCountdown,
@@ -28,6 +30,8 @@ export interface UseIntervalTimerResult {
   skipReady: () => void;
   nextSegment: () => void;
   previousSegment: () => void;
+  seekTo: (targetElapsedMs: number) => void;
+  seekSegmentTo: (targetSegmentElapsedMs: number) => void;
   restart: () => void;
   toggleMute: () => void;
 }
@@ -184,6 +188,29 @@ export function useIntervalTimer(
     commitState(skipPreviousSegment(stateRef.current, schedule, Date.now()), false);
   }, [commitState, schedule]);
 
+  const seekTo = useCallback(
+    (targetElapsedMs: number) => {
+      soundEngine.unlock();
+      const next = seekWorkout(stateRef.current, schedule, targetElapsedMs, Date.now());
+      commitState(next, next.status === "completed");
+    },
+    [commitState, schedule],
+  );
+
+  const seekSegmentTo = useCallback(
+    (targetSegmentElapsedMs: number) => {
+      soundEngine.unlock();
+      const next = seekWithinSegment(
+        stateRef.current,
+        schedule,
+        targetSegmentElapsedMs,
+        Date.now(),
+      );
+      commitState(next, next.status === "completed");
+    },
+    [commitState, schedule],
+  );
+
   const restart = useCallback(() => {
     start();
   }, [start]);
@@ -207,6 +234,8 @@ export function useIntervalTimer(
     skipReady,
     nextSegment,
     previousSegment,
+    seekTo,
+    seekSegmentTo,
     restart,
     toggleMute,
   };
