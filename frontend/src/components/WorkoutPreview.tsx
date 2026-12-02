@@ -31,7 +31,7 @@ export function WorkoutPreview({
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col">
       <header
-        className="sticky top-0 z-10 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md"
+        className="sticky top-0 z-10 border-b border-slate-800/80 bg-slate-950"
         style={{
           paddingTop: "calc(env(safe-area-inset-top, 0px) + 1rem)",
           paddingBottom: "0.75rem",
