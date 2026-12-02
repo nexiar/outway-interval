@@ -5,11 +5,13 @@ import { soundEngine } from "./audio/soundEngine";
 import { ActiveTimer } from "./components/ActiveTimer";
 import { WorkoutList } from "./components/WorkoutList";
 import { WorkoutPreview } from "./components/WorkoutPreview";
+import { usePaceDisplay } from "./hooks/usePaceDisplay";
 import type { ScheduleDetail, ScheduleSummary } from "./types/schedule";
 
 type Screen = "list" | "preview" | "active";
 
 export default function App() {
+  const { showPace, toggleShowPace } = usePaceDisplay();
   const [screen, setScreen] = useState<Screen>("list");
   const [schedules, setSchedules] = useState<ScheduleSummary[]>([]);
   const [isLoadingList, setIsLoadingList] = useState(true);
@@ -60,6 +62,8 @@ export default function App() {
     return (
       <ActiveTimer
         schedule={selectedSchedule}
+        showPace={showPace}
+        onTogglePace={toggleShowPace}
         onExit={() => setScreen("preview")}
       />
     );
@@ -69,6 +73,8 @@ export default function App() {
     return (
       <WorkoutPreview
         schedule={selectedSchedule}
+        showPace={showPace}
+        onTogglePace={toggleShowPace}
         onBack={() => setScreen("list")}
         onStart={handleStartWorkout}
       />

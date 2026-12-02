@@ -1,5 +1,6 @@
 import { ArrowLeft, Clock, Gauge, Play } from "lucide-react";
 
+import { formatPaceFromTargetSpeed } from "../engine/pace";
 import { formatClock } from "../engine/timer";
 import { PHASE_THEMES } from "../theme/phases";
 import type { Phase, ScheduleDetail } from "../types/schedule";
@@ -7,13 +8,21 @@ import { PhaseBar } from "./PhaseBar";
 
 interface WorkoutPreviewProps {
   schedule: ScheduleDetail;
+  showPace: boolean;
+  onTogglePace: () => void;
   onBack: () => void;
   onStart: () => void;
 }
 
 const PHASE_LEGEND: Phase[] = ["warmup", "work", "recovery", "cooldown"];
 
-export function WorkoutPreview({ schedule, onBack, onStart }: WorkoutPreviewProps) {
+export function WorkoutPreview({
+  schedule,
+  showPace,
+  onTogglePace,
+  onBack,
+  onStart,
+}: WorkoutPreviewProps) {
   const phaseSlices = schedule.segments.map((seg) => ({
     phase: seg.phase,
     duration_seconds: seg.duration_seconds,
@@ -50,6 +59,20 @@ export function WorkoutPreview({ schedule, onBack, onStart }: WorkoutPreviewProp
               <span>{schedule.segment_count} segments</span>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={onTogglePace}
+            aria-pressed={showPace}
+            aria-label={showPace ? "Hide min/km pace" : "Show min/km pace"}
+            className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-bold tracking-tight transition active:scale-95 ${
+              showPace
+                ? "border-orange-400/60 bg-orange-500/20 text-orange-200"
+                : "border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            min/km
+          </button>
         </div>
       </header>
 
@@ -84,6 +107,7 @@ export function WorkoutPreview({ schedule, onBack, onStart }: WorkoutPreviewProp
           <ol className="space-y-2.5">
             {schedule.segments.map((seg) => {
               const theme = PHASE_THEMES[seg.phase];
+              const pace = showPace ? formatPaceFromTargetSpeed(seg.target_speed) : null;
               return (
                 <li
                   key={seg.index}
@@ -106,10 +130,17 @@ export function WorkoutPreview({ schedule, onBack, onStart }: WorkoutPreviewProp
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-100">
-                        <Gauge className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                        {seg.target_speed}
-                      </span>
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-100">
+                          <Gauge className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                          {seg.target_speed}
+                        </span>
+                        {pace && (
+                          <span className="text-xs font-medium tabular-nums text-slate-400">
+                            ({pace})
+                          </span>
+                        )}
+                      </div>
                       <span
                         className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${theme.badgeBg}`}
                       >

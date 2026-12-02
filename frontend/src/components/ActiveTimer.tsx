@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
-import { FastForward, Gauge, Sun, Volume2, VolumeX, X } from "lucide-react";
+import { FastForward, Gauge, Volume2, VolumeX, X } from "lucide-react";
 
+import { formatPaceFromTargetSpeed } from "../engine/pace";
 import { formatClock, formatRemainingMs } from "../engine/timer";
 import { useIntervalTimer } from "../hooks/useIntervalTimer";
 import { PHASE_THEMES } from "../theme/phases";
@@ -12,14 +13,20 @@ import { WorkoutComplete } from "./WorkoutComplete";
 
 interface ActiveTimerProps {
   schedule: ScheduleDetail;
+  showPace: boolean;
+  onTogglePace: () => void;
   onExit: () => void;
 }
 
-export function ActiveTimer({ schedule, onExit }: ActiveTimerProps) {
+export function ActiveTimer({
+  schedule,
+  showPace,
+  onTogglePace,
+  onExit,
+}: ActiveTimerProps) {
   const {
     snapshot,
     isMuted,
-    wakeLock,
     togglePlayPause,
     skipReady,
     nextSegment,
@@ -72,6 +79,9 @@ export function ActiveTimer({ schedule, onExit }: ActiveTimerProps) {
   const totalProgressRatio = Math.min(1, Math.max(0, snapshot.totalProgress));
   const totalProgressPct = Math.round(totalProgressRatio * 100);
   const showSpotlight = snapshot.isPreTransitionWarning && !isScrubbingSegment;
+  const currentPace = showPace
+    ? formatPaceFromTargetSpeed(snapshot.currentSegment.target_speed)
+    : null;
   const segmentTickPercents = schedule.segments
     .slice(1)
     .map((seg) => (seg.start_seconds / schedule.total_duration_seconds) * 100);
@@ -109,16 +119,20 @@ export function ActiveTimer({ schedule, onExit }: ActiveTimerProps) {
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-              {wakeLock.isActive && (
-                <span
-                  title="Screen kept awake"
-                  aria-label="Screen awake lock active"
-                  className="flex h-11 w-9 items-center justify-center rounded-xl border border-white/15 bg-black/15 text-amber-200"
-                >
-                  <Sun className="h-4 w-4" aria-hidden="true" />
-                </span>
-              )}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={onTogglePace}
+                aria-label={showPace ? "Hide min/km pace" : "Show min/km pace"}
+                aria-pressed={showPace}
+                className={`flex h-11 items-center justify-center rounded-xl border px-2.5 text-xs font-extrabold tracking-tight transition active:scale-95 ${
+                  showPace
+                    ? "border-white/55 bg-white/20 text-white"
+                    : "border-white/20 bg-black/20 text-white/65 hover:bg-black/35 hover:text-white"
+                }`}
+              >
+                min/km
+              </button>
 
               <button
                 type="button"
@@ -173,6 +187,11 @@ export function ActiveTimer({ schedule, onExit }: ActiveTimerProps) {
                 <Gauge className="h-6 w-6 shrink-0" aria-hidden="true" />
                 <span>{snapshot.currentSegment.target_speed}</span>
               </p>
+              {currentPace && (
+                <p className="mt-1.5 text-sm font-semibold tabular-nums text-white/80">
+                  {currentPace}
+                </p>
+              )}
             </div>
 
             <button
@@ -221,12 +240,19 @@ export function ActiveTimer({ schedule, onExit }: ActiveTimerProps) {
                 </div>
 
                 <div
-                  className={`mt-4 inline-flex max-w-full flex-wrap items-center justify-center gap-3 rounded-2xl border px-6 py-3.5 shadow-lg ${phaseTheme.speedCardBg}`}
+                  className={`mt-4 inline-flex max-w-full flex-col items-center rounded-2xl border px-6 py-3.5 shadow-lg ${phaseTheme.speedCardBg}`}
                 >
-                  <Gauge className="h-7 w-7 shrink-0 text-white/85" aria-hidden="true" />
-                  <span className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
-                    {snapshot.currentSegment.target_speed}
-                  </span>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <Gauge className="h-7 w-7 shrink-0 text-white/85" aria-hidden="true" />
+                    <span className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
+                      {snapshot.currentSegment.target_speed}
+                    </span>
+                  </div>
+                  {currentPace && (
+                    <span className="mt-1 text-sm font-semibold tabular-nums text-white/80">
+                      {currentPace}
+                    </span>
+                  )}
                 </div>
 
                 {snapshot.currentSegment.notes && (
@@ -254,7 +280,11 @@ export function ActiveTimer({ schedule, onExit }: ActiveTimerProps) {
               </div>
             </div>
 
-            <UpNextBanner nextSegment={snapshot.nextSegment} hidden={showSpotlight} />
+            <UpNextBanner
+              nextSegment={snapshot.nextSegment}
+              showPace={showPace}
+              hidden={showSpotlight}
+            />
 
             {/* Elevated center takeover card in the last 10 seconds before switching */}
             {showSpotlight && (
@@ -262,6 +292,7 @@ export function ActiveTimer({ schedule, onExit }: ActiveTimerProps) {
                 <UpNextSpotlight
                   nextSegment={snapshot.nextSegment}
                   secondsRemaining={snapshot.segmentRemainingSeconds}
+                  showPace={showPace}
                 />
               </div>
             )}

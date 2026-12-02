@@ -1,11 +1,13 @@
 import { ArrowRight, Flag, Gauge } from "lucide-react";
 
+import { formatPaceFromTargetSpeed } from "../engine/pace";
 import { formatClock } from "../engine/timer";
 import { PHASE_THEMES } from "../theme/phases";
 import type { SegmentDetail } from "../types/schedule";
 
 interface UpNextBannerProps {
   nextSegment: SegmentDetail | null;
+  showPace?: boolean;
   hidden?: boolean;
 }
 
@@ -13,7 +15,11 @@ interface UpNextBannerProps {
  * Compact docked preview of the upcoming segment shown during normal running.
  * Fades out smoothly while the elevated center spotlight takes over in the final 10 seconds.
  */
-export function UpNextBanner({ nextSegment, hidden = false }: UpNextBannerProps) {
+export function UpNextBanner({
+  nextSegment,
+  showPace = false,
+  hidden = false,
+}: UpNextBannerProps) {
   const visibilityClass = hidden
     ? "pointer-events-none opacity-0 scale-95"
     : "opacity-100 scale-100";
@@ -38,6 +44,7 @@ export function UpNextBanner({ nextSegment, hidden = false }: UpNextBannerProps)
   }
 
   const nextTheme = PHASE_THEMES[nextSegment.phase];
+  const nextPace = showPace ? formatPaceFromTargetSpeed(nextSegment.target_speed) : null;
 
   return (
     <div
@@ -62,10 +69,17 @@ export function UpNextBanner({ nextSegment, hidden = false }: UpNextBannerProps)
         <p className="min-w-0 text-base font-bold leading-snug text-white">
           {nextSegment.name}
         </p>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-black/30 px-2.5 py-0.5 text-sm font-bold text-white">
-          <Gauge className="h-3.5 w-3.5 text-white/80" aria-hidden="true" />
-          {nextSegment.target_speed}
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-black/30 px-2.5 py-0.5 text-sm font-bold text-white">
+            <Gauge className="h-3.5 w-3.5 text-white/80" aria-hidden="true" />
+            {nextSegment.target_speed}
+          </span>
+          {nextPace && (
+            <span className="text-xs font-semibold tabular-nums text-white/75">
+              {nextPace}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -74,6 +88,7 @@ export function UpNextBanner({ nextSegment, hidden = false }: UpNextBannerProps)
 interface UpNextSpotlightProps {
   nextSegment: SegmentDetail | null;
   secondsRemaining: number;
+  showPace?: boolean;
 }
 
 /**
@@ -83,6 +98,7 @@ interface UpNextSpotlightProps {
 export function UpNextSpotlight({
   nextSegment,
   secondsRemaining,
+  showPace = false,
 }: UpNextSpotlightProps) {
   const isFinalCountdown = secondsRemaining <= 3;
 
@@ -113,6 +129,7 @@ export function UpNextSpotlight({
   }
 
   const nextTheme = PHASE_THEMES[nextSegment.phase];
+  const nextPace = showPace ? formatPaceFromTargetSpeed(nextSegment.target_speed) : null;
 
   return (
     <div
@@ -156,6 +173,11 @@ export function UpNextSpotlight({
             {nextSegment.target_speed}
           </span>
         </div>
+        {nextPace && (
+          <p className="mt-1.5 text-sm font-semibold tabular-nums text-white/80">
+            {nextPace}
+          </p>
+        )}
       </div>
 
       {/* Concise next segment label + duration */}
