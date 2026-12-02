@@ -90,8 +90,8 @@ export function ActiveTimer({
     <div
       className={`flex min-h-dvh w-full flex-col bg-gradient-to-b text-white transition-colors duration-500 ${bgGradient}`}
       style={{
-        paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))",
-        paddingBottom: "max(1.25rem, env(safe-area-inset-bottom, 0px))",
+        paddingTop: "calc(env(safe-area-inset-top, 0px) + 1rem)",
+        paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)",
         paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
         paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
       }}

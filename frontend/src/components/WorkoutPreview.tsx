@@ -33,7 +33,7 @@ export function WorkoutPreview({
       <header
         className="sticky top-0 z-10 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md"
         style={{
-          paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))",
+          paddingTop: "calc(env(safe-area-inset-top, 0px) + 1rem)",
           paddingBottom: "0.75rem",
           paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
           paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
@@ -161,7 +161,7 @@ export function WorkoutPreview({
         className="fixed right-0 bottom-0 left-0 z-20 border-t border-slate-800/80 bg-slate-950/92 backdrop-blur-md"
         style={{
           paddingTop: "0.75rem",
-          paddingBottom: "max(0.85rem, env(safe-area-inset-bottom, 0px))",
+          paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.85rem)",
           paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
           paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
         }}

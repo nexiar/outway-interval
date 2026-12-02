@@ -58,8 +58,8 @@ export function WorkoutComplete({
     <div
       className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-emerald-700 via-teal-900 to-slate-950 px-5 text-center text-white"
       style={{
-        paddingTop: "max(2rem, env(safe-area-inset-top, 0px))",
-        paddingBottom: "max(2rem, env(safe-area-inset-bottom, 0px))",
+        paddingTop: "calc(env(safe-area-inset-top, 0px) + 2rem)",
+        paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 2rem)",
         paddingLeft: "max(1.25rem, env(safe-area-inset-left, 0px))",
         paddingRight: "max(1.25rem, env(safe-area-inset-right, 0px))",
       }}

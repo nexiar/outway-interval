@@ -27,8 +27,8 @@ export function WorkoutList({
     <div
       className="mx-auto flex min-h-dvh w-full max-w-lg flex-col"
       style={{
-        paddingTop: "max(1.25rem, env(safe-area-inset-top, 0px))",
-        paddingBottom: "max(1.5rem, env(safe-area-inset-bottom, 0px))",
+        paddingTop: "calc(env(safe-area-inset-top, 0px) + 1.25rem)",
+        paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1.5rem)",
         paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
         paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
       }}
