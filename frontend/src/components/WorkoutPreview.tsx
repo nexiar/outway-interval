@@ -1,0 +1,151 @@
+import { ArrowLeft, Clock, Gauge, Play } from "lucide-react";
+
+import { formatClock } from "../engine/timer";
+import { PHASE_THEMES } from "../theme/phases";
+import type { Phase, ScheduleDetail } from "../types/schedule";
+import { PhaseBar } from "./PhaseBar";
+
+interface WorkoutPreviewProps {
+  schedule: ScheduleDetail;
+  onBack: () => void;
+  onStart: () => void;
+}
+
+const PHASE_LEGEND: Phase[] = ["warmup", "work", "recovery", "cooldown"];
+
+export function WorkoutPreview({ schedule, onBack, onStart }: WorkoutPreviewProps) {
+  const phaseSlices = schedule.segments.map((seg) => ({
+    phase: seg.phase,
+    duration_seconds: seg.duration_seconds,
+  }));
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col">
+      <header
+        className="sticky top-0 z-10 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md"
+        style={{
+          paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))",
+          paddingBottom: "0.75rem",
+          paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
+          paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
+        }}
+      >
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to workouts"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-slate-200 transition active:scale-95 hover:bg-slate-800"
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg font-bold leading-tight text-white">{schedule.name}</h1>
+            <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-400">
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                {formatClock(schedule.total_duration_seconds)}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{schedule.segment_count} segments</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main
+        className="flex-1 space-y-5 py-5"
+        style={{
+          paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
+          paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
+          paddingBottom: "calc(6.5rem + env(safe-area-inset-bottom, 0px))",
+        }}
+      >
+        {schedule.description && (
+          <p className="text-sm leading-relaxed text-slate-300">{schedule.description}</p>
+        )}
+
+        <section aria-label="Intensity overview" className="space-y-2.5">
+          <PhaseBar slices={phaseSlices} heightClass="h-3" />
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-400">
+            {PHASE_LEGEND.map((phase) => (
+              <span key={phase} className="inline-flex items-center gap-1.5">
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${PHASE_THEMES[phase].barColor}`}
+                  aria-hidden="true"
+                />
+                {PHASE_THEMES[phase].label}
+              </span>
+            ))}
+          </div>
+        </section>
+
+        <section aria-label="Workout segments">
+          <ol className="space-y-2.5">
+            {schedule.segments.map((seg) => {
+              const theme = PHASE_THEMES[seg.phase];
+              return (
+                <li
+                  key={seg.index}
+                  className="flex overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/90"
+                >
+                  <div className={`w-1.5 shrink-0 ${theme.stripColor}`} aria-hidden="true" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-2 px-4 py-3.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-xs font-medium tabular-nums text-slate-400">
+                          {formatClock(seg.start_seconds)}–{formatClock(seg.end_seconds)}
+                        </span>
+                        <h2 className="mt-0.5 text-base font-semibold leading-snug text-white">
+                          {seg.name}
+                        </h2>
+                      </div>
+                      <span className="shrink-0 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-200">
+                        {formatClock(seg.duration_seconds)}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-100">
+                        <Gauge className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                        {seg.target_speed}
+                      </span>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${theme.badgeBg}`}
+                      >
+                        {theme.label}
+                      </span>
+                    </div>
+
+                    {seg.notes && <p className="text-xs text-slate-400">{seg.notes}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </main>
+
+      <div
+        className="fixed right-0 bottom-0 left-0 z-20 border-t border-slate-800/80 bg-slate-950/92 backdrop-blur-md"
+        style={{
+          paddingTop: "0.75rem",
+          paddingBottom: "max(0.85rem, env(safe-area-inset-bottom, 0px))",
+          paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
+          paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
+        }}
+      >
+        <div className="mx-auto max-w-lg">
+          <button
+            type="button"
+            onClick={onStart}
+            className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 px-6 py-4 text-lg font-bold text-white shadow-lg shadow-rose-950/60 transition active:scale-[0.98] hover:brightness-110"
+          >
+            <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+            Start Workout
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

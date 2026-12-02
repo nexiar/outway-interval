@@ -1,0 +1,91 @@
+{
+  "id": "interval2_hills",
+  "name": "Rolling Hill Climbs",
+  "description": "38 min treadmill hill workout with 5 progressive incline climbs (3% → 7% → fast 3.5% finish) and flat active recovery.",
+  "segments": [
+    {
+      "name": "Uppvärmning: Rask gång",
+      "duration_seconds": 240,
+      "target_speed": "6,0 km/h · 1% lutning",
+      "phase": "warmup"
+    },
+    {
+      "name": "Uppvärmning: Lugn jogg",
+      "duration_seconds": 480,
+      "target_speed": "10,4 km/h · 1% lutning",
+      "phase": "warmup"
+    },
+    {
+      "name": "Backe 1: Flack stigning",
+      "duration_seconds": 150,
+      "target_speed": "11,8 km/h · 3% lutning",
+      "phase": "work",
+      "notes": "Mjuk start i backen — hitta rytmen"
+    },
+    {
+      "name": "Aktiv vila (platt)",
+      "duration_seconds": 90,
+      "target_speed": "6,0 eller 9,0 km/h · 1% lutning",
+      "phase": "recovery",
+      "notes": "Sänk lutningen direkt, skaka loss benen"
+    },
+    {
+      "name": "Backe 2: Mellanbacke",
+      "duration_seconds": 120,
+      "target_speed": "11,5 km/h · 4,5% lutning",
+      "phase": "work",
+      "notes": "Korta steg och aktiv armpendling"
+    },
+    {
+      "name": "Aktiv vila (platt)",
+      "duration_seconds": 90,
+      "target_speed": "6,0 eller 9,0 km/h · 1% lutning",
+      "phase": "recovery"
+    },
+    {
+      "name": "Backe 3: Brant stigning",
+      "duration_seconds": 120,
+      "target_speed": "11,0 km/h · 6% lutning",
+      "phase": "work",
+      "notes": "Håll blicken framåt och hög kadens"
+    },
+    {
+      "name": "Aktiv vila (platt)",
+      "duration_seconds": 120,
+      "target_speed": "6,0 eller 9,0 km/h · 1% lutning",
+      "phase": "recovery"
+    },
+    {
+      "name": "Backe 4: Toppbacke",
+      "duration_seconds": 90,
+      "target_speed": "10,5 km/h · 7% lutning",
+      "phase": "work",
+      "notes": "Brantaste blocket — jobba starkt med armarna"
+    },
+    {
+      "name": "Aktiv vila (platt)",
+      "duration_seconds": 120,
+      "target_speed": "6,0 eller 9,0 km/h · 1% lutning",
+      "phase": "recovery"
+    },
+    {
+      "name": "Backe 5: Fartbacke (finish)",
+      "duration_seconds": 120,
+      "target_speed": "12,2 km/h · 3,5% lutning",
+      "phase": "work",
+      "notes": "Släpp loss farten i sista stigningen!"
+    },
+    {
+      "name": "Nedvarvning: Lugn jogg",
+      "duration_seconds": 360,
+      "target_speed": "9,8 km/h · 0,5% lutning",
+      "phase": "cooldown"
+    },
+    {
+      "name": "Nedvarvning: Lugn gång",
+      "duration_seconds": 180,
+      "target_speed": "6,0 km/h · 0% lutning",
+      "phase": "cooldown"
+    }
+  ]
+}

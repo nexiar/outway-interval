@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+html {
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+body {
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+:where(button, [role="button"]) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+}
+
+/* Prevent underlying page scrolling when a native modal <dialog> is open */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(2 6 23 / 0.72);
+  backdrop-filter: blur(4px);
+}
+
+/* Celebratory workout completion motion (compositor-only, respects reduced motion) */
+@keyframes celebration-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.65) translateY(14px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--confetti-drift, 24px), 105dvh, 0)
+      rotate(var(--confetti-spin, 540deg));
+  }
+}
+
+.celebration-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: celebration-pop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+.confetti-piece {
+  opacity: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: confetti-fall var(--confetti-duration, 3s) cubic-bezier(0.2, 0.7, 0.35, 1)
+      var(--confetti-delay, 0s) 1 both;
+  }
+}
+

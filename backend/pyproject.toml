@@ -1,0 +1,26 @@
+[project]
+name = "outway-interval-backend"
+version = "0.1.0"
+description = "FastAPI backend for the Outway Interval training timer webapp"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic>=2.11.0",
+    "pydantic-settings>=2.8.0",
+    "uvicorn[standard]>=0.34.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "unit: pure unit tests for models, data, and repository logic",
+    "api: HTTP API integration tests using FastAPI TestClient",
+]

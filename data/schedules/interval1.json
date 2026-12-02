@@ -1,0 +1,73 @@
+{
+  "id": "interval1",
+  "name": "Fast Finish Ladder",
+  "description": "Build heat through 4 shorter, faster speed blocks (12.5 → 14.2 km/h) bookended by easy warmup and cooldown.",
+  "segments": [
+    {
+      "name": "Uppvärmning: Rask gång",
+      "duration_seconds": 240,
+      "target_speed": "6,0 km/h",
+      "phase": "warmup"
+    },
+    {
+      "name": "Uppvärmning: Lugn jogg",
+      "duration_seconds": 480,
+      "target_speed": "10,6 km/h",
+      "phase": "warmup"
+    },
+    {
+      "name": "Fartblock 1",
+      "duration_seconds": 240,
+      "target_speed": "12,5 km/h",
+      "phase": "work"
+    },
+    {
+      "name": "Aktiv vila (gång eller lugn jogg)",
+      "duration_seconds": 90,
+      "target_speed": "6,0 eller 9,5 km/h",
+      "phase": "recovery"
+    },
+    {
+      "name": "Fartblock 2",
+      "duration_seconds": 180,
+      "target_speed": "13,2 km/h",
+      "phase": "work"
+    },
+    {
+      "name": "Aktiv vila (gång eller lugn jogg)",
+      "duration_seconds": 90,
+      "target_speed": "6,0 eller 9,5 km/h",
+      "phase": "recovery"
+    },
+    {
+      "name": "Fartblock 3",
+      "duration_seconds": 120,
+      "target_speed": "14,0 km/h",
+      "phase": "work"
+    },
+    {
+      "name": "Aktiv vila (gång eller lugn jogg)",
+      "duration_seconds": 120,
+      "target_speed": "6,0 eller 9,5 km/h",
+      "phase": "recovery"
+    },
+    {
+      "name": "Fartblock 4",
+      "duration_seconds": 120,
+      "target_speed": "14,2 km/h",
+      "phase": "work"
+    },
+    {
+      "name": "Nedvarvning: Lugn jogg",
+      "duration_seconds": 420,
+      "target_speed": "10,0 km/h",
+      "phase": "cooldown"
+    },
+    {
+      "name": "Nedvarvning: Lugn gång",
+      "duration_seconds": 180,
+      "target_speed": "6,0 km/h",
+      "phase": "cooldown"
+    }
+  ]
+}
