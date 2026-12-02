@@ -1,8 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0f172a"/>
-  <circle cx="256" cy="272" r="152" fill="none" stroke="#334155" stroke-width="28"/>
-  <path d="M256 120 A152 152 0 1 1 132 360" fill="none" stroke="#f97316" stroke-width="28" stroke-linecap="round"/>
-  <rect x="216" y="72" width="80" height="24" rx="12" fill="#f8fafc"/>
-  <path d="M256 272 L322 214" stroke="#f8fafc" stroke-width="24" stroke-linecap="round"/>
-  <circle cx="256" cy="272" r="18" fill="#f97316"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg1" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="65%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <linearGradient id="work1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="warm1" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="rec1" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cool1" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg1)"/>
+
+  <!-- Stopwatch crown -->
+  <rect x="242" y="90" width="28" height="30" rx="6" fill="#94a3b8"/>
+  <rect x="212" y="68" width="88" height="28" rx="14" fill="#f8fafc"/>
+
+  <!-- Subtle dark track -->
+  <circle cx="256" cy="276" r="146" fill="none" stroke="#1e293b" stroke-width="34"/>
+
+  <!-- 4 phase arcs (circumference = 2*pi*146 = 917.3) -->
+  <!-- Top-right: Work (crimson) -->
+  <circle cx="256" cy="276" r="146" fill="none" stroke="url(#work1)" stroke-width="34"
+          stroke-linecap="round" stroke-dasharray="220 918" transform="rotate(-76 256 276)"/>
+  <!-- Bottom-right: Recovery (emerald) -->
+  <circle cx="256" cy="276" r="146" fill="none" stroke="url(#rec1)" stroke-width="34"
+          stroke-linecap="round" stroke-dasharray="155 918" transform="rotate(24 256 276)"/>
+  <!-- Bottom-left: Cooldown (sky) -->
+  <circle cx="256" cy="276" r="146" fill="none" stroke="url(#cool1)" stroke-width="34"
+          stroke-linecap="round" stroke-dasharray="170 918" transform="rotate(100 256 276)"/>
+  <!-- Top-left: Warmup (amber) -->
+  <circle cx="256" cy="276" r="146" fill="none" stroke="url(#warm1)" stroke-width="34"
+          stroke-linecap="round" stroke-dasharray="175 918" transform="rotate(184 256 276)"/>
+
+  <!-- Center stopwatch hand -->
+  <line x1="256" y1="276" x2="328" y2="204" stroke="#f8fafc" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="256" cy="276" r="24" fill="#f8fafc"/>
+  <circle cx="256" cy="276" r="11" fill="#f43f5e"/>
 </svg>
