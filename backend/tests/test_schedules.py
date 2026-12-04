@@ -183,15 +183,49 @@ class TestSchedulesApi:
 
 
 @pytest.mark.unit
+class TestSeedMafTest:
+    """Verify data/schedules/interval3_maf_test.json loads with expected segments."""
+
+    def test_maf_test_loads_with_expected_segments_and_timestamps(self) -> None:
+        repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
+        schedule = repo.get_schedule("interval3_maf_test")
+
+        assert schedule is not None
+        assert schedule.id == "interval3_maf_test"
+        assert schedule.segment_count == 8
+        assert schedule.total_duration_seconds == 50 * 60  # 3000 seconds = 50:00
+
+        expected_ranges = [
+            (0, 240, "warmup", "6,0 km/h · 1% lutning"),
+            (240, 480, "warmup", "8,5 km/h · 1% lutning"),
+            (480, 720, "warmup", "9,5 km/h · 1% lutning"),
+            (720, 1320, "work", "10,2 km/h · 1% lutning"),
+            (1320, 1920, "work", "10,7 km/h · 1% lutning"),
+            (1920, 2520, "work", "11,2 km/h · 1% lutning"),
+            (2520, 2820, "cooldown", "9,0 km/h · 0,5% lutning"),
+            (2820, 3000, "cooldown", "5,5 km/h · 0% lutning"),
+        ]
+
+        for idx, (start, end, phase, speed) in enumerate(expected_ranges):
+            seg = schedule.segments[idx]
+            assert seg.index == idx
+            assert seg.start_seconds == start
+            assert seg.end_seconds == end
+            assert seg.phase == phase
+            assert seg.target_speed == speed
+
+
+@pytest.mark.unit
 class TestStaticExport:
     def test_exports_summaries_and_details_matching_api(self, tmp_path: Path) -> None:
         count = export_static_schedules(DEFAULT_SCHEDULES_DIR, tmp_path)
-        assert count >= 2
+        assert count >= 3
 
         summaries = json.loads((tmp_path / "schedules.json").read_text(encoding="utf-8"))
         ids = {item["id"] for item in summaries}
         assert "interval1" in ids
         assert "interval2_hills" in ids
+        assert "interval3_maf_test" in ids
 
         detail = json.loads(
             (tmp_path / "schedules" / "interval1.json").read_text(encoding="utf-8")
