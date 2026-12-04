@@ -56,12 +56,12 @@ export function WorkoutComplete({
 
   return (
     <div
-      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-emerald-700 via-teal-900 to-slate-950 px-5 text-center text-white"
+      className="relative flex h-dvh max-h-dvh w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-emerald-700 via-teal-900 to-slate-950 px-4 text-center text-white"
       style={{
-        paddingTop: "calc(env(safe-area-inset-top, 0px) + 2rem)",
-        paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 2rem)",
-        paddingLeft: "max(1.25rem, env(safe-area-inset-left, 0px))",
-        paddingRight: "max(1.25rem, env(safe-area-inset-right, 0px))",
+        paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.75rem)",
+        paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.75rem)",
+        paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
+        paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
       }}
     >
       {/* One-shot decorative confetti burst (compositor-only, hidden under reduced motion) */}
@@ -85,22 +85,22 @@ export function WorkoutComplete({
         ))}
       </div>
 
-      <main className="relative z-10 w-full max-w-md space-y-6">
+      <main className="relative z-10 mx-auto flex h-full w-full max-w-md flex-1 flex-col justify-between py-1 gap-2 sm:gap-4 overflow-hidden">
         {/* Trophy Hero */}
-        <div className="celebration-pop flex flex-col items-center">
-          <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 shadow-2xl shadow-amber-500/35 ring-4 ring-amber-200/35">
-            <Trophy className="h-12 w-12 stroke-[2.25]" aria-hidden="true" />
+        <div className="celebration-pop flex flex-col items-center shrink-0 mt-2 sm:mt-4">
+          <div className="relative flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-[1.25rem] sm:rounded-3xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 shadow-xl sm:shadow-2xl shadow-amber-500/35 ring-4 ring-amber-200/35">
+            <Trophy className="h-8 w-8 sm:h-12 sm:w-12 stroke-[2.25]" aria-hidden="true" />
           </div>
 
-          <span className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-200/35 bg-emerald-400/20 px-4 py-1 text-xs font-extrabold uppercase tracking-widest text-emerald-100">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="mt-3 sm:mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-200/35 bg-emerald-400/20 px-3 sm:px-4 py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-emerald-100">
+            <Sparkles className="h-3 sm:h-3.5 w-3 sm:w-3.5" aria-hidden="true" />
             Workout Complete
           </span>
 
-          <h1 className="mt-3 text-4xl font-black tracking-tight text-white">
+          <h1 className="mt-2 sm:mt-3 text-2xl sm:text-4xl font-black tracking-tight text-white line-clamp-1">
             You crushed it!
           </h1>
-          <p className="mt-1.5 text-base font-medium text-emerald-100/85">
+          <p className="mt-1 sm:mt-1.5 text-sm sm:text-base font-medium text-emerald-100/85 line-clamp-1">
             {schedule.name}
           </p>
         </div>
@@ -108,47 +108,47 @@ export function WorkoutComplete({
         {/* Summary Stats */}
         <section
           aria-label="Workout summary"
-          className="rounded-3xl border border-white/15 bg-black/25 p-4 backdrop-blur-sm"
+          className="rounded-2xl sm:rounded-3xl border border-white/15 bg-black/25 p-3 sm:p-4 backdrop-blur-sm shrink-0"
         >
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-white/10 bg-white/8 p-3.5 text-left">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-100/75">
-                <Timer className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-white/8 p-2.5 sm:p-3.5 text-left">
+              <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-emerald-100/75">
+                <Timer className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-amber-300" aria-hidden="true" />
                 Total Time
               </p>
-              <p className="mt-1 text-2xl font-black tabular-nums text-white">
+              <p className="mt-0.5 sm:mt-1 text-xl sm:text-2xl font-black tabular-nums text-white">
                 {formatClock(stats.totalDurationSeconds)}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/8 p-3.5 text-left">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-100/75">
-                <Layers className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+            <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-white/8 p-2.5 sm:p-3.5 text-left">
+              <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-emerald-100/75">
+                <Layers className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-sky-300" aria-hidden="true" />
                 Segments Done
               </p>
-              <p className="mt-1 text-2xl font-black tabular-nums text-white">
+              <p className="mt-0.5 sm:mt-1 text-xl sm:text-2xl font-black tabular-nums text-white">
                 {stats.segmentCount}
               </p>
             </div>
 
             {stats.workSegmentCount > 0 && (
               <>
-                <div className="rounded-2xl border border-white/10 bg-white/8 p-3.5 text-left">
-                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-100/75">
-                    <Flame className="h-3.5 w-3.5 text-rose-300" aria-hidden="true" />
+                <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-white/8 p-2.5 sm:p-3.5 text-left">
+                  <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-emerald-100/75">
+                    <Flame className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-rose-300" aria-hidden="true" />
                     Work Blocks
                   </p>
-                  <p className="mt-1 text-2xl font-black tabular-nums text-white">
+                  <p className="mt-0.5 sm:mt-1 text-xl sm:text-2xl font-black tabular-nums text-white">
                     {stats.workSegmentCount}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-white/8 p-3.5 text-left">
-                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-100/75">
-                    <Flame className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
+                <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-white/8 p-2.5 sm:p-3.5 text-left">
+                  <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-emerald-100/75">
+                    <Flame className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-orange-300" aria-hidden="true" />
                     Hard Effort
                   </p>
-                  <p className="mt-1 text-2xl font-black tabular-nums text-white">
+                  <p className="mt-0.5 sm:mt-1 text-xl sm:text-2xl font-black tabular-nums text-white">
                     {formatClock(stats.workDurationSeconds)}
                   </p>
                 </div>
@@ -156,31 +156,31 @@ export function WorkoutComplete({
             )}
           </div>
 
-          <div className="mt-4 space-y-1.5 text-left">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-100/70">
+          <div className="mt-3 sm:mt-4 space-y-1 sm:space-y-1.5 text-left">
+            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-100/70">
               Completed Profile
             </p>
-            <PhaseBar slices={phaseSlices} heightClass="h-3" />
+            <PhaseBar slices={phaseSlices} heightClass="h-2.5 sm:h-3" />
           </div>
         </section>
 
         {/* Actions */}
-        <div className="space-y-3 pt-1">
+        <div className="space-y-2 sm:space-y-3 pt-1 shrink-0 mb-2 sm:mb-4">
           <button
             type="button"
             onClick={onRunAgain}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-6 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-black/25 transition active:scale-[0.98] hover:bg-emerald-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-white px-5 py-3 sm:px-6 sm:py-4 text-sm sm:text-base font-extrabold text-slate-950 shadow-lg sm:shadow-xl shadow-black/25 transition active:scale-[0.98] hover:bg-emerald-50"
           >
-            <RotateCcw className="h-5 w-5" aria-hidden="true" />
+            <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             Run Again
           </button>
 
           <button
             type="button"
             onClick={onBackToList}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/25 bg-black/25 px-6 py-4 text-base font-bold text-white transition active:scale-[0.98] hover:bg-black/35"
+            className="flex w-full items-center justify-center gap-2 rounded-xl sm:rounded-2xl border border-white/25 bg-black/25 px-5 py-3 sm:px-6 sm:py-4 text-sm sm:text-base font-bold text-white transition active:scale-[0.98] hover:bg-black/35"
           >
-            <List className="h-5 w-5" aria-hidden="true" />
+            <List className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             All Workouts
           </button>
         </div>
