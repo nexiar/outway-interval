@@ -25,15 +25,19 @@ export function WorkoutList({
 }: WorkoutListProps) {
   return (
     <div
-      className="mx-auto flex min-h-dvh w-full max-w-lg flex-col"
+      className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col overflow-hidden"
       style={{
         paddingTop: "calc(env(safe-area-inset-top, 0px) + 1.25rem)",
         paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1.5rem)",
-        paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
-        paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
       }}
     >
-      <header className="mb-6 flex items-center justify-between gap-3">
+      <header
+        className="mb-4 shrink-0 flex items-center justify-between gap-3"
+        style={{
+          paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
+          paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
+        }}
+      >
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 shadow-lg shadow-rose-950/50">
             <Timer className="h-6 w-6 text-white" aria-hidden="true" />
@@ -57,7 +61,13 @@ export function WorkoutList({
         </button>
       </header>
 
-      <main className="flex-1">
+      <main
+        className="flex-1 overflow-y-auto overscroll-contain pb-2"
+        style={{
+          paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
+          paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
+        }}
+      >
         {isLoading && schedules.length === 0 && (
           <div className="space-y-3" aria-live="polite">
             <div className="h-36 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/70" />
