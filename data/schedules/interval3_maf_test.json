@@ -1,0 +1,63 @@
+{
+  "id": "interval3_maf_test",
+  "name": "MAF Aerobic Test",
+  "description": "50 min aerobic benchmark workout based on the Maffetone method (180 minus age). Progressive warmup, 30 min aerobic build (10.2 → 11.2 km/h) staying strictly below MAF heart rate cap, and gentle cooldown.",
+  "segments": [
+    {
+      "name": "Uppvärmning: Rask gång",
+      "duration_seconds": 240,
+      "target_speed": "6,0 km/h · 1% lutning",
+      "phase": "warmup",
+      "notes": "Lugn start — väck kroppen och aktivera djup bukandning"
+    },
+    {
+      "name": "Uppvärmning: Mycket lugn jogg",
+      "duration_seconds": 240,
+      "target_speed": "8,5 km/h · 1% lutning",
+      "phase": "warmup",
+      "notes": "Håll pulsen mycket låg, andas genom näsan och hitta avslappnad hållning"
+    },
+    {
+      "name": "Uppvärmning: Inför MAF-jogg",
+      "duration_seconds": 240,
+      "target_speed": "9,5 km/h · 1% lutning",
+      "phase": "warmup",
+      "notes": "Mjuk övergång mot din aeroba zon. Känn efter att ansträngningen är helt obesvärad"
+    },
+    {
+      "name": "MAF Test Block 1: Stabil aerob bas",
+      "duration_seconds": 600,
+      "target_speed": "10,2 km/h · 1% lutning",
+      "phase": "work",
+      "notes": "Hitta jämn rytm under MAF-taket (180 minus ålder). Rent aerobt flyt, nasal andning och låg ansträngning"
+    },
+    {
+      "name": "MAF Test Block 2: Aerob kontroll",
+      "duration_seconds": 600,
+      "target_speed": "10,7 km/h · 1% lutning",
+      "phase": "work",
+      "notes": "Måttlig fartökning. Övervaka pulsen noga så den inte driver över ditt MAF-tak"
+    },
+    {
+      "name": "MAF Test Block 3: Progressiv finish",
+      "duration_seconds": 600,
+      "target_speed": "11,2 km/h · 1% lutning",
+      "phase": "work",
+      "notes": "Sista blocket mot övre MAF-gränsen. Behåll full aerob kontroll utan mjölksyra eller flås"
+    },
+    {
+      "name": "Nedvarvning: Lugn jogg",
+      "duration_seconds": 300,
+      "target_speed": "9,0 km/h · 0,5% lutning",
+      "phase": "cooldown",
+      "notes": "Släpp tempot och låt hjärtfrekvensen sjunka stadigt"
+    },
+    {
+      "name": "Nedvarvning: Lugn gång",
+      "duration_seconds": 180,
+      "target_speed": "5,5 km/h · 0% lutning",
+      "phase": "cooldown",
+      "notes": "Avslappnad gång, skaka ur benen och återgå till normal andning"
+    }
+  ]
+}
