@@ -1,0 +1,105 @@
+{
+  "id": "interval4_cruise_tempo",
+  "name": "Threshold Cruise 4×6",
+  "description": "50 min medium-hard tempo builder with 4 progressive 6-minute cruise blocks (11.8 → 13.0 km/h at 1% incline) and crisp 60-second walk resets.",
+  "segments": [
+    {
+      "name": "Uppvärmning: Rask gång",
+      "duration_seconds": 240,
+      "target_speed": "6,0 km/h · 1% lutning",
+      "phase": "warmup",
+      "notes": "Lugn start — väck benen och hitta bra hållning"
+    },
+    {
+      "name": "Uppvärmning: Lugn jogg",
+      "duration_seconds": 300,
+      "target_speed": "10,0 km/h · 1% lutning",
+      "phase": "warmup",
+      "notes": "Avslappnat steg, mjuka axlar och jämn andning"
+    },
+    {
+      "name": "Uppvärmning: Mjuk fartökning",
+      "duration_seconds": 180,
+      "target_speed": "11,2 km/h · 1% lutning",
+      "phase": "warmup",
+      "notes": "Sista förberedelsen inför första tempoblocket"
+    },
+    {
+      "name": "Kort gångvila",
+      "duration_seconds": 60,
+      "target_speed": "6,0 km/h · 1% lutning",
+      "phase": "recovery",
+      "notes": "Kort andhämtning och fokus inför första tempoblocket"
+    },
+    {
+      "name": "Tempoblock 1: Hitta flytet",
+      "duration_seconds": 360,
+      "target_speed": "11,8 km/h · 1% lutning",
+      "phase": "work",
+      "notes": "Bekvämt ansträngande — stabil rytm utan att jaga"
+    },
+    {
+      "name": "Kort gångvila",
+      "duration_seconds": 60,
+      "target_speed": "6,0 km/h · 1% lutning",
+      "phase": "recovery",
+      "notes": "Ta ett par djupa andetag och skaka loss benen"
+    },
+    {
+      "name": "Tempoblock 2: Stabilt tryck",
+      "duration_seconds": 360,
+      "target_speed": "12,2 km/h · 1% lutning",
+      "phase": "work",
+      "notes": "Håll kadensen jämn och blicken framåt"
+    },
+    {
+      "name": "Kort gångvila",
+      "duration_seconds": 60,
+      "target_speed": "6,0 km/h · 1% lutning",
+      "phase": "recovery",
+      "notes": "Sänk pulsen och fyll på med en klunk vatten"
+    },
+    {
+      "name": "Tempoblock 3: Kontrollerad ökning",
+      "duration_seconds": 360,
+      "target_speed": "12,6 km/h · 1% lutning",
+      "phase": "work",
+      "notes": "Nu börjar passet kännas — jobba avslappnat med armarna"
+    },
+    {
+      "name": "Kort gångvila",
+      "duration_seconds": 60,
+      "target_speed": "6,0 km/h · 1% lutning",
+      "phase": "recovery",
+      "notes": "Sista vilan före avslutande blocket — ladda om!"
+    },
+    {
+      "name": "Tempoblock 4: Stark finish",
+      "duration_seconds": 360,
+      "target_speed": "13,0 km/h · 1% lutning",
+      "phase": "work",
+      "notes": "Sista sex minuterna — håll trycket hela vägen in!"
+    },
+    {
+      "name": "Kort gångvila",
+      "duration_seconds": 60,
+      "target_speed": "6,0 km/h · 1% lutning",
+      "phase": "recovery",
+      "notes": "Snyggt jobbat! Samla andan inför nedvarvningen"
+    },
+    {
+      "name": "Nedvarvning: Lugn jogg",
+      "duration_seconds": 360,
+      "target_speed": "10,0 km/h · 1% lutning",
+      "phase": "cooldown",
+      "notes": "Släpp tempot och låt pulsen sjunka kontrollerat"
+    },
+    {
+      "name": "Nedvarvning: Lugn gång",
+      "duration_seconds": 180,
+      "target_speed": "5,8 km/h · 1% lutning",
+      "phase": "cooldown",
+      "notes": "Avslappnad gång och lugn andning"
+    }
+  ]
+}
