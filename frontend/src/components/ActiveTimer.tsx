@@ -82,6 +82,7 @@ export function ActiveTimer({
   const currentPace = showPace
     ? formatPaceFromTargetSpeed(snapshot.currentSegment.target_speed)
     : null;
+  const isLongSpeedLabel = snapshot.currentSegment.target_speed.length > 14;
   const segmentTickPercents = schedule.segments
     .slice(1)
     .map((seg) => (seg.start_seconds / schedule.total_duration_seconds) * 100);
@@ -207,56 +208,65 @@ export function ActiveTimer({
           <main className="relative flex flex-1 flex-col justify-between py-1 min-h-0 overflow-hidden">
             {/* Current segment content softly recedes during the 10-second switch takeover */}
             <div
-              className={`flex flex-1 flex-col items-center justify-center gap-2 sm:gap-4 transition-[opacity,transform] duration-300 min-h-0 ${
+              className={`flex flex-1 flex-col items-center justify-center gap-3 sm:gap-4 transition-[opacity,transform] duration-300 min-h-0 ${
                 showSpotlight
                   ? "pointer-events-none scale-95 opacity-15"
                   : "scale-100 opacity-100"
               }`}
               aria-hidden={showSpotlight}
             >
-              <div className="flex flex-col items-center text-center max-w-full px-2">
+              <div className="flex w-full flex-col items-center text-center">
                 <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
                   <span
-                    className={`rounded-full border px-2.5 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest ${phaseTheme.badgeBg}`}
+                    className={`rounded-full border px-3 py-0.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-widest ${phaseTheme.badgeBg}`}
                   >
                     {phaseTheme.label}
                   </span>
                   {isPaused && (
-                    <span className="rounded-full border border-white/40 bg-white/20 px-2.5 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-white">
+                    <span className="rounded-full border border-white/40 bg-white/20 px-3 py-0.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-white">
                       Paused
                     </span>
                   )}
                 </div>
 
-                <h1 className="mt-1.5 sm:mt-3 text-lg sm:text-2xl font-extrabold leading-tight text-white line-clamp-1 max-w-full">
+                <h1 className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-extrabold leading-tight text-white max-w-full">
                   {snapshot.currentSegment.name}
                 </h1>
 
                 <div
-                  className="mt-1 sm:mt-2 text-6xl sm:text-[5.25rem] leading-none font-black tabular-nums tracking-tight text-white drop-shadow-md shrink-0"
+                  className="mt-1 text-[clamp(5.25rem,25vw,7.5rem)] leading-[0.95] font-black tabular-nums tracking-tighter text-white drop-shadow-md shrink-0"
                   aria-label={`Time remaining ${formatRemainingMs(snapshot.segmentRemainingMs)}`}
                 >
                   {formatRemainingMs(snapshot.segmentRemainingMs)}
                 </div>
 
                 <div
-                  className={`mt-2 sm:mt-4 inline-flex max-w-full flex-col items-center rounded-2xl border px-4 py-2 sm:px-6 sm:py-3.5 shadow-lg shrink-0 ${phaseTheme.speedCardBg}`}
+                  className={`mt-3 flex w-full flex-col items-center justify-center rounded-3xl border px-5 py-3.5 sm:py-4 shadow-lg shrink-0 ${phaseTheme.speedCardBg}`}
                 >
-                  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                    <Gauge className="h-5 w-5 sm:h-7 sm:w-7 shrink-0 text-white/85" aria-hidden="true" />
-                    <span className="text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl md:text-4xl">
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
+                    <Gauge
+                      className="h-6 w-6 sm:h-8 sm:w-8 shrink-0 text-white/85"
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={`font-black leading-tight tracking-tight text-white ${
+                        isLongSpeedLabel
+                          ? "text-[clamp(1.65rem,7.2vw,2.5rem)]"
+                          : "text-[clamp(2.35rem,10.5vw,3.35rem)]"
+                      }`}
+                    >
                       {snapshot.currentSegment.target_speed}
                     </span>
                   </div>
                   {currentPace && (
-                    <span className="mt-0.5 sm:mt-1 text-[11px] sm:text-sm font-semibold tabular-nums text-white/80">
+                    <span className="mt-1 text-sm sm:text-base font-bold tabular-nums text-white/80">
                       {currentPace}
                     </span>
                   )}
                 </div>
 
                 {snapshot.currentSegment.notes && (
-                  <p className="mt-1.5 sm:mt-3 text-[11px] sm:text-sm text-white/80 line-clamp-2 sm:line-clamp-none max-w-full">
+                  <p className="mt-2 text-xs sm:text-sm font-medium text-white/85 line-clamp-2 sm:line-clamp-none max-w-full">
                     {snapshot.currentSegment.notes}
                   </p>
                 )}
