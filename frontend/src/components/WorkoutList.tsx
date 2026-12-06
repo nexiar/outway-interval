@@ -69,9 +69,9 @@ export function WorkoutList({
         }}
       >
         {isLoading && schedules.length === 0 && (
-          <div className="space-y-3" aria-live="polite">
-            <div className="h-36 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/70" />
-            <div className="h-36 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/40" />
+          <div className="space-y-2.5" aria-live="polite">
+            <div className="h-24 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/70" />
+            <div className="h-24 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/40" />
           </div>
         )}
 
@@ -103,44 +103,57 @@ export function WorkoutList({
         )}
 
         {schedules.length > 0 && (
-          <ul className="space-y-3.5">
+          <ul className="space-y-2.5">
             {schedules.map((schedule) => (
-              <li key={schedule.id}>
+              <li
+                key={schedule.id}
+                className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/90 transition hover:border-slate-700"
+              >
                 <button
                   type="button"
                   onClick={() => onSelect(schedule.id)}
-                  className="group flex w-full flex-col gap-3.5 rounded-2xl border border-slate-800 bg-slate-900/90 p-5 text-left transition active:scale-[0.99] hover:border-slate-700 hover:bg-slate-900"
+                  className="group flex w-full flex-col gap-2.5 px-4 pt-3.5 pb-3 text-left transition active:bg-slate-800/50"
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <h2 className="text-lg font-bold leading-snug text-white">
+                      <h2 className="text-base font-bold leading-snug text-white">
                         {schedule.name}
                       </h2>
-                      {schedule.description && (
-                        <p className="mt-1 text-sm leading-relaxed text-slate-400">
-                          {schedule.description}
-                        </p>
-                      )}
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-300">
+                        <span className="inline-flex items-center gap-1 tabular-nums">
+                          <Clock className="h-3.5 w-3.5 text-orange-400" aria-hidden="true" />
+                          {formatDurationMinutes(schedule.total_duration_seconds)}
+                        </span>
+                        <span className="inline-flex items-center gap-1 tabular-nums text-slate-400">
+                          <Layers className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                          {schedule.segment_count} segments
+                        </span>
+                      </div>
                     </div>
+
                     <ChevronRight
-                      className="mt-1 h-5 w-5 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-200"
+                      className="h-5 w-5 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-200"
                       aria-hidden="true"
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-300">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1">
-                      <Clock className="h-3.5 w-3.5 text-orange-400" aria-hidden="true" />
-                      {formatDurationMinutes(schedule.total_duration_seconds)}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1">
-                      <Layers className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
-                      {schedule.segment_count} segments
-                    </span>
-                  </div>
-
-                  <PhaseBar slices={schedule.phase_slices} />
+                  <PhaseBar slices={schedule.phase_slices} heightClass="h-2" />
                 </button>
+
+                {schedule.description && (
+                  <details className="workout-details border-t border-slate-800/75 bg-slate-950/35">
+                    <summary className="workout-summary flex min-h-10 items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-400 select-none hover:text-slate-200">
+                      <ChevronRight
+                        className="workout-summary-chevron h-3.5 w-3.5 shrink-0 text-slate-500"
+                        aria-hidden="true"
+                      />
+                      <span>Info</span>
+                    </summary>
+                    <p className="px-4 pb-3.5 text-xs leading-relaxed text-slate-300">
+                      {schedule.description}
+                    </p>
+                  </details>
+                )}
               </li>
             ))}
           </ul>
