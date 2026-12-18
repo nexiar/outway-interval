@@ -255,10 +255,47 @@ class TestSeedCruiseTempo:
 
 
 @pytest.mark.unit
+class TestSeedNorwegian4x4:
+    """Verify data/schedules/interval5_norwegian_4x4.json loads with expected 45-min structure."""
+
+    def test_norwegian_4x4_loads_with_expected_segments_and_timestamps(self) -> None:
+        repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
+        schedule = repo.get_schedule("interval5_norwegian_4x4")
+
+        assert schedule is not None
+        assert schedule.id == "interval5_norwegian_4x4"
+        assert schedule.segment_count == 12
+        assert schedule.total_duration_seconds == 45 * 60  # 2700 seconds = 45:00
+
+        expected_ranges = [
+            (0, 240, "warmup", "6,0 km/h · 1% lutning"),
+            (240, 540, "warmup", "10,0 km/h · 1% lutning"),
+            (540, 720, "warmup", "11,2 km/h · 1% lutning"),
+            (720, 960, "work", "13,0 km/h · 1% lutning"),
+            (960, 1140, "recovery", "9,5 km/h · 1% lutning"),
+            (1140, 1380, "work", "13,2 km/h · 1% lutning"),
+            (1380, 1560, "recovery", "9,5 km/h · 1% lutning"),
+            (1560, 1800, "work", "13,4 km/h · 1% lutning"),
+            (1800, 1980, "recovery", "9,5 km/h · 1% lutning"),
+            (1980, 2220, "work", "13,6 km/h · 1% lutning"),
+            (2220, 2520, "cooldown", "9,5 km/h · 1% lutning"),
+            (2520, 2700, "cooldown", "5,8 km/h · 1% lutning"),
+        ]
+
+        for idx, (start, end, phase, speed) in enumerate(expected_ranges):
+            seg = schedule.segments[idx]
+            assert seg.index == idx
+            assert seg.start_seconds == start
+            assert seg.end_seconds == end
+            assert seg.phase == phase
+            assert seg.target_speed == speed
+
+
+@pytest.mark.unit
 class TestStaticExport:
     def test_exports_summaries_and_details_matching_api(self, tmp_path: Path) -> None:
         count = export_static_schedules(DEFAULT_SCHEDULES_DIR, tmp_path)
-        assert count >= 4
+        assert count >= 5
 
         summaries = json.loads((tmp_path / "schedules.json").read_text(encoding="utf-8"))
         ids = {item["id"] for item in summaries}
@@ -266,6 +303,7 @@ class TestStaticExport:
         assert "interval2_hills" in ids
         assert "interval3_maf_test" in ids
         assert "interval4_cruise_tempo" in ids
+        assert "interval5_norwegian_4x4" in ids
 
         detail = json.loads(
             (tmp_path / "schedules" / "interval1.json").read_text(encoding="utf-8")
