@@ -1,0 +1,201 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import App from "./App";
+import * as schedulesApi from "./api/schedules";
+import { soundEngine } from "./audio/soundEngine";
+import type { ScheduleDetail, ScheduleSummary } from "./types/schedule";
+
+const sampleSummaries: ScheduleSummary[] = [
+  {
+    id: "interval1",
+    name: "Fast Finish Ladder",
+    description: "Build heat through 4 speed blocks.",
+    total_duration_seconds: 150,
+    segment_count: 3,
+    phase_slices: [
+      { phase: "warmup", duration_seconds: 60 },
+      { phase: "work", duration_seconds: 30 },
+      { phase: "cooldown", duration_seconds: 60 },
+    ],
+  },
+];
+
+const sampleDetail: ScheduleDetail = {
+  id: "interval1",
+  name: "Fast Finish Ladder",
+  description: "Build heat through 4 speed blocks.",
+  total_duration_seconds: 150,
+  segment_count: 3,
+  segments: [
+    {
+      index: 0,
+      name: "Warmup Walk",
+      duration_seconds: 60,
+      target_speed: "6,0 km/h",
+      phase: "warmup",
+      notes: "Easy stride",
+      start_seconds: 0,
+      end_seconds: 60,
+    },
+    {
+      index: 1,
+      name: "Fartblock 1",
+      duration_seconds: 30,
+      target_speed: "12,5 km/h",
+      phase: "work",
+      start_seconds: 60,
+      end_seconds: 90,
+    },
+    {
+      index: 2,
+      name: "Cooldown",
+      duration_seconds: 60,
+      target_speed: "6,0 km/h",
+      phase: "cooldown",
+      start_seconds: 90,
+      end_seconds: 150,
+    },
+  ],
+};
+
+describe("App end-to-end workout flow", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    vi.spyOn(soundEngine, "unlock").mockImplementation(() => {});
+    vi.spyOn(soundEngine, "playCue").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("shows error state on fetch failure and recovers on retry", async () => {
+    const user = userEvent.setup();
+    const fetchSchedulesSpy = vi
+      .spyOn(schedulesApi, "fetchSchedules")
+      .mockRejectedValueOnce(new Error("Backend unreachable"))
+      .mockResolvedValueOnce(sampleSummaries);
+
+    render(<App />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Backend unreachable");
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByText("Fast Finish Ladder")).toBeInTheDocument();
+    expect(fetchSchedulesSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows empty state when no schedules are returned", async () => {
+    vi.spyOn(schedulesApi, "fetchSchedules").mockResolvedValueOnce([]);
+
+    render(<App />);
+
+    expect(await screen.findByText("No schedules found")).toBeInTheDocument();
+  });
+
+  it("navigates list -> preview (pace toggle) -> active timer -> spotlight -> completion", async () => {
+    vi.spyOn(schedulesApi, "fetchSchedules").mockResolvedValueOnce(sampleSummaries);
+    vi.spyOn(schedulesApi, "fetchSchedule").mockResolvedValueOnce(sampleDetail);
+
+    render(<App />);
+
+    // 1. Select workout from list
+    const workoutBtn = await screen.findByRole("button", { name: /Fast Finish Ladder/i });
+    fireEvent.click(workoutBtn);
+
+    // 2. Preview screen renders segments, notes, and pace toggle
+    expect(await screen.findByText("Warmup Walk")).toBeInTheDocument();
+    expect(screen.getByText("Easy stride")).toBeInTheDocument();
+
+    const paceToggle = screen.getByRole("button", { name: "Show min/km pace" });
+    fireEvent.click(paceToggle);
+    expect(screen.getByText("(4:48 min/km)")).toBeInTheDocument();
+
+    // Switch to fake timers right before starting the workout
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T12:00:00.000Z"));
+
+    // 3. Start Workout -> unlocks Web Audio and enters Get Ready countdown
+    fireEvent.click(screen.getByRole("button", { name: /Start Workout/i }));
+    expect(soundEngine.unlock).toHaveBeenCalled();
+    expect(screen.getByText("Get Ready")).toBeInTheDocument();
+    expect(screen.getByText("Skip Countdown")).toBeInTheDocument();
+
+    // 4. Skip Countdown -> Segment 1 running
+    fireEvent.click(screen.getByRole("button", { name: "Skip Countdown" }));
+    expect(screen.getByText("Segment 1 / 3")).toBeInTheDocument();
+    expect(screen.getByText("Warmup Walk")).toBeInTheDocument();
+
+    // 5. Pause and resume
+    fireEvent.click(screen.getByRole("button", { name: "Pause workout" }));
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Resume workout" }));
+    expect(screen.queryByText("Paused")).not.toBeInTheDocument();
+
+    // 6. Advance 52s into Segment 1 (8s left) -> UpNextSpotlight rises
+    act(() => {
+      vi.advanceTimersByTime(52_000);
+    });
+    expect(screen.getByText("Switch In")).toBeInTheDocument();
+    expect(screen.getByText("Next Speed")).toBeInTheDocument();
+
+    // 7. Advance 10s -> Segment 2 ("Fartblock 1")
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(screen.getByText("Segment 2 / 3")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fartblock 1" })).toBeInTheDocument();
+
+    // 8. Next segment -> Segment 3 ("Cooldown"), Next again -> Workout Complete
+    fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
+    expect(screen.getByText("Segment 3 / 3")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
+    expect(screen.getByText("Workout Complete")).toBeInTheDocument();
+    expect(screen.getByText("You crushed it!")).toBeInTheDocument();
+    expect(screen.getByText("02:30")).toBeInTheDocument();
+    expect(screen.getByText("00:30")).toBeInTheDocument(); // Hard Effort
+
+    // 9. Run Again restarts countdown; All Workouts returns to preview
+    fireEvent.click(screen.getByRole("button", { name: /Run Again/i }));
+    expect(screen.getByText("Get Ready")).toBeInTheDocument();
+  });
+
+  it("prompts confirmation before exiting an active workout", async () => {
+    vi.spyOn(schedulesApi, "fetchSchedules").mockResolvedValueOnce(sampleSummaries);
+    vi.spyOn(schedulesApi, "fetchSchedule").mockResolvedValueOnce(sampleDetail);
+
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /Fast Finish Ladder/i }));
+    await screen.findByText("Warmup Walk");
+    fireEvent.click(screen.getByRole("button", { name: /Start Workout/i }));
+
+    // Open exit dialog
+    fireEvent.click(screen.getByRole("button", { name: "Exit workout" }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAttribute("open");
+    expect(screen.getByText("End workout?")).toBeInTheDocument();
+
+    // Keep Running closes dialog and stays on ActiveTimer
+    const dialogEl = dialog as HTMLDialogElement;
+    fireEvent.click(screen.getByRole("button", { name: "Keep Running" }));
+    act(() => {
+      dialogEl.close("cancel");
+    });
+    expect(screen.getByText("Get Ready")).toBeInTheDocument();
+
+    // End Workout exits back to preview
+    fireEvent.click(screen.getByRole("button", { name: "Exit workout" }));
+    act(() => {
+      dialogEl.close("exit");
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Start Workout/i })).toBeInTheDocument();
+    });
+  });
+});

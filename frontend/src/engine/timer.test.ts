@@ -372,5 +372,125 @@ describe("workout completion stats", () => {
       workDurationSeconds: 30,
     });
   });
+
+  it("handles schedules without any work segments", () => {
+    const recoveryOnly: ScheduleDetail = {
+      id: "recovery_only",
+      name: "Recovery Walk",
+      description: "",
+      total_duration_seconds: 120,
+      segment_count: 1,
+      segments: [
+        {
+          index: 0,
+          name: "Walk",
+          duration_seconds: 120,
+          target_speed: "6,0 km/h",
+          phase: "recovery",
+          start_seconds: 0,
+          end_seconds: 120,
+        },
+      ],
+    };
+    expect(summarizeSchedule(recoveryOnly)).toEqual({
+      totalDurationSeconds: 120,
+      segmentCount: 1,
+      workSegmentCount: 0,
+      workDurationSeconds: 0,
+    });
+  });
+});
+
+describe("edge cases & state invariants", () => {
+  it("pauses and resumes cleanly during Get Ready countdown", () => {
+    const t0 = 500_000;
+    let state = startWorkout(t0);
+
+    // Pause 1.2s into Get Ready (1.8s remaining -> 2s displayed)
+    state = pauseWorkout(state, sampleSchedule, t0 + 1_200);
+    let evalRes = evaluateTimer(state, sampleSchedule, t0 + 30_000);
+    expect(evalRes.snapshot.status).toBe("paused");
+    expect(evalRes.snapshot.readySecondsRemaining).toBe(2);
+    expect(evalRes.state.pausedFrom).toBe("ready_countdown");
+
+    // Resume 30s later, then advance 1.9s -> transitions 100ms into segment 1
+    state = resumeWorkout(evalRes.state, t0 + 30_000);
+    evalRes = evaluateTimer(state, sampleSchedule, t0 + 31_900);
+    expect(evalRes.snapshot.status).toBe("running");
+    expect(evalRes.snapshot.totalElapsedMs).toBe(100);
+  });
+
+  it("handles skipNextSegment during ready_countdown, paused, idle, and completed", () => {
+    const t0 = 600_000;
+
+    // Idle and completed are no-ops
+    const idle = createInitialTimerState();
+    expect(skipNextSegment(idle, sampleSchedule, t0).status).toBe("idle");
+
+    const completed = seekWorkout(skipReadyCountdown(t0), sampleSchedule, 150_000, t0);
+    expect(skipNextSegment(completed, sampleSchedule, t0).status).toBe("completed");
+
+    // During ready_countdown (or paused from ready_countdown), skip jumps into segment 0
+    const pausedReady = pauseWorkout(startWorkout(t0), sampleSchedule, t0 + 500);
+    const skippedFromPausedReady = skipNextSegment(pausedReady, sampleSchedule, t0 + 1_000);
+    expect(skippedFromPausedReady.status).toBe("running");
+    expect(skippedFromPausedReady.elapsedMs).toBe(0);
+
+    // While paused mid-segment, skipNext advances segment while remaining paused
+    const pausedRunning = pauseWorkout(skipReadyCountdown(t0), sampleSchedule, t0 + 10_000);
+    const skippedWhilePaused = skipNextSegment(pausedRunning, sampleSchedule, t0 + 11_000);
+    expect(skippedWhilePaused.status).toBe("paused");
+    expect(skippedWhilePaused.elapsedMs).toBe(60_000);
+  });
+
+  it("handles skipPreviousSegment from idle, ready, segment 0, paused, and completed", () => {
+    const t0 = 700_000;
+    expect(skipPreviousSegment(createInitialTimerState(), sampleSchedule, t0).status).toBe("idle");
+    expect(skipPreviousSegment(startWorkout(t0), sampleSchedule, t0).status).toBe("ready_countdown");
+
+    // Early in segment 0 stays at 0
+    const earlySeg0 = skipPreviousSegment(skipReadyCountdown(t0), sampleSchedule, t0 + 1_000);
+    expect(earlySeg0.elapsedMs).toBe(0);
+
+    // From completed, returns to running at start of final segment
+    const completed = seekWorkout(skipReadyCountdown(t0), sampleSchedule, 150_000, t0);
+    const backFromDone = skipPreviousSegment(completed, sampleSchedule, t0 + 200_000);
+    expect(backFromDone.status).toBe("running");
+    expect(backFromDone.elapsedMs).toBe(90_000);
+  });
+
+  it("handles clock skew (nowMs < anchorTimestampMs) and massive ready overflow", () => {
+    const t0 = 800_000;
+    const running = skipReadyCountdown(t0);
+    const skewed = evaluateTimer(running, sampleSchedule, t0 - 5_000);
+    expect(skewed.snapshot.totalElapsedMs).toBe(0);
+
+    const ready = startWorkout(t0);
+    const hugeSleep = evaluateTimer(ready, sampleSchedule, t0 + READY_COUNTDOWN_MS + 200_000);
+    expect(hugeSleep.snapshot.status).toBe("completed");
+    expect(hugeSleep.snapshot.totalElapsedMs).toBe(150_000);
+  });
+
+  it("clamps seekWithinSegment bounds and avoids spurious audio cues on pause/resume", () => {
+    const t0 = 900_000;
+    let state = seekWorkout(skipReadyCountdown(t0), sampleSchedule, 75_000, t0);
+
+    // Clamp below 0 to start of segment 1 (60s)
+    state = seekWithinSegment(state, sampleSchedule, -10_000, t0);
+    expect(evaluateTimer(state, sampleSchedule, t0).snapshot.totalElapsedMs).toBe(60_000);
+
+    // Clamp above segment 1 duration (30s) to 90s (start of segment 2)
+    state = seekWithinSegment(state, sampleSchedule, 99_000, t0);
+    expect(evaluateTimer(state, sampleSchedule, t0).snapshot.totalElapsedMs).toBe(90_000);
+
+    // No cues when prev is null for idle or running, or when resuming from paused
+    const idleSnap = evaluateTimer(createInitialTimerState(), sampleSchedule, t0).snapshot;
+    expect(detectAudioCues(null, idleSnap)).toEqual([]);
+
+    const paused = pauseWorkout(skipReadyCountdown(t0), sampleSchedule, t0 + 5_000);
+    const pausedSnap = evaluateTimer(paused, sampleSchedule, t0 + 5_000).snapshot;
+    const resumedSnap = evaluateTimer(resumeWorkout(paused, t0 + 6_000), sampleSchedule, t0 + 6_000).snapshot;
+    expect(detectAudioCues(pausedSnap, resumedSnap)).toEqual([]);
+  });
 });
 

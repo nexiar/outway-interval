@@ -275,3 +275,97 @@ class TestStaticExport:
         assert detail["segments"][2]["start_seconds"] == 720
         assert detail["segments"][2]["end_seconds"] == 960
 
+
+@pytest.mark.unit
+class TestSeedHills:
+    """Verify data/schedules/interval2_hills.json loads with expected segments."""
+
+    def test_hills_loads_with_expected_segments_and_timestamps(self) -> None:
+        repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
+        schedule = repo.get_schedule("interval2_hills")
+
+        assert schedule is not None
+        assert schedule.id == "interval2_hills"
+        assert schedule.segment_count == 13
+        assert schedule.total_duration_seconds == 38 * 60  # 2280 seconds = 38:00
+
+        expected_ranges = [
+            (0, 240, "warmup", "6,0 km/h · 1% lutning"),
+            (240, 720, "warmup", "10,4 km/h · 1% lutning"),
+            (720, 870, "work", "11,8 km/h · 3% lutning"),
+            (870, 960, "recovery", "6,0 eller 9,0 km/h · 1% lutning"),
+            (960, 1080, "work", "11,5 km/h · 4,5% lutning"),
+            (1080, 1170, "recovery", "6,0 eller 9,0 km/h · 1% lutning"),
+            (1170, 1290, "work", "11,0 km/h · 6% lutning"),
+            (1290, 1410, "recovery", "6,0 eller 9,0 km/h · 1% lutning"),
+            (1410, 1500, "work", "10,5 km/h · 7% lutning"),
+            (1500, 1620, "recovery", "6,0 eller 9,0 km/h · 1% lutning"),
+            (1620, 1740, "work", "12,2 km/h · 3,5% lutning"),
+            (1740, 2100, "cooldown", "9,8 km/h · 0,5% lutning"),
+            (2100, 2280, "cooldown", "6,0 km/h · 0% lutning"),
+        ]
+
+        for idx, (start, end, phase, speed) in enumerate(expected_ranges):
+            seg = schedule.segments[idx]
+            assert seg.index == idx
+            assert seg.start_seconds == start
+            assert seg.end_seconds == end
+            assert seg.phase == phase
+            assert seg.target_speed == speed
+
+
+@pytest.mark.unit
+class TestAllSeedDataIntegrity:
+    """Validate every JSON file in data/schedules/ so broken data fails CI."""
+
+    def test_all_schedule_files_in_data_dir_are_valid_and_unique(self) -> None:
+        json_files = sorted(DEFAULT_SCHEDULES_DIR.glob("*.json"))
+        assert len(json_files) >= 4
+
+        repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
+        summaries = repo.list_schedules()
+        assert len(summaries) == len(json_files), (
+            "Every *.json file in data/schedules/ must pass ScheduleFile validation"
+        )
+
+        seen_ids: set[str] = set()
+        for summary in summaries:
+            assert summary.id not in seen_ids, f"Duplicate schedule id: {summary.id}"
+            seen_ids.add(summary.id)
+
+            detail = repo.get_schedule(summary.id)
+            assert detail is not None
+            assert detail.segment_count == summary.segment_count
+            assert detail.total_duration_seconds == summary.total_duration_seconds
+            assert sum(s.duration_seconds for s in summary.phase_slices) == summary.total_duration_seconds
+
+            cursor = 0
+            for idx, seg in enumerate(detail.segments):
+                assert seg.index == idx
+                assert seg.start_seconds == cursor
+                assert seg.end_seconds == cursor + seg.duration_seconds
+                assert seg.duration_seconds > 0
+                cursor = seg.end_seconds
+            assert cursor == detail.total_duration_seconds
+
+
+@pytest.mark.api
+class TestStaticExportParityWithApi:
+    def test_exported_static_json_matches_live_api_payloads(self, tmp_path: Path) -> None:
+        export_static_schedules(DEFAULT_SCHEDULES_DIR, tmp_path)
+
+        repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
+        client = TestClient(create_app(repository=repo))
+
+        api_summaries = client.get("/api/v1/schedules").json()
+        static_summaries = json.loads((tmp_path / "schedules.json").read_text(encoding="utf-8"))
+        assert static_summaries == api_summaries
+
+        for summary in api_summaries:
+            schedule_id = summary["id"]
+            api_detail = client.get(f"/api/v1/schedules/{schedule_id}").json()
+            static_detail = json.loads(
+                (tmp_path / "schedules" / f"{schedule_id}.json").read_text(encoding="utf-8")
+            )
+            assert static_detail == api_detail
+
