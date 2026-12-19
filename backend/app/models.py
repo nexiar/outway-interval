@@ -23,6 +23,7 @@ class ScheduleFile(BaseModel):
     id: str = Field(pattern=SCHEDULE_ID_PATTERN)
     name: str = Field(min_length=1)
     description: str = ""
+    difficulty: int | None = Field(default=None, ge=1, le=10)
     segments: list[SegmentInput] = Field(min_length=1)
 
 
@@ -47,6 +48,7 @@ class ScheduleSummary(BaseModel):
     id: str
     name: str
     description: str
+    difficulty: int | None = None
     total_duration_seconds: int
     segment_count: int
     phase_slices: list[PhaseSlice]
@@ -58,6 +60,7 @@ class ScheduleDetail(BaseModel):
     id: str
     name: str
     description: str
+    difficulty: int | None = None
     total_duration_seconds: int
     segment_count: int
     segments: list[SegmentDetail]
@@ -89,6 +92,7 @@ def build_schedule_detail(raw: ScheduleFile) -> ScheduleDetail:
         id=raw.id,
         name=raw.name,
         description=raw.description,
+        difficulty=raw.difficulty,
         total_duration_seconds=elapsed,
         segment_count=len(segments),
         segments=segments,
@@ -106,6 +110,7 @@ def build_schedule_summary(raw: ScheduleFile) -> ScheduleSummary:
         id=raw.id,
         name=raw.name,
         description=raw.description,
+        difficulty=raw.difficulty,
         total_duration_seconds=total_duration,
         segment_count=len(raw.segments),
         phase_slices=phase_slices,

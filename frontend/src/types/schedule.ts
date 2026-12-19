@@ -9,6 +9,7 @@ export interface ScheduleSummary {
   id: string;
   name: string;
   description: string;
+  difficulty?: number | null;
   total_duration_seconds: number;
   segment_count: number;
   phase_slices: PhaseSlice[];
@@ -29,6 +30,7 @@ export interface ScheduleDetail {
   id: string;
   name: string;
   description: string;
+  difficulty?: number | null;
   total_duration_seconds: number;
   segment_count: number;
   segments: SegmentDetail[];

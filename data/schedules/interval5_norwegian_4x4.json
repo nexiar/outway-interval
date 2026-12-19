@@ -2,6 +2,7 @@
   "id": "interval5_norwegian_4x4",
   "name": "Norwegian 4×4",
   "description": "45 min classic VO2max workout calibrated to your HR data: 12 min progressive warmup, 4 × 4 min hard intervals at 14.0 km/h (1% incline) with 3 min active recovery jogs (9.2 km/h), and 8 min cooldown.",
+  "difficulty": 9,
   "segments": [
     {
       "name": "Uppvärmning: Rask gång",

@@ -4,6 +4,7 @@ import { formatPaceFromTargetSpeed } from "../engine/pace";
 import { formatClock } from "../engine/timer";
 import { PHASE_THEMES } from "../theme/phases";
 import type { Phase, ScheduleDetail } from "../types/schedule";
+import { DifficultyBadge } from "./DifficultyBadge";
 import { PhaseBar } from "./PhaseBar";
 
 interface WorkoutPreviewProps {
@@ -50,13 +51,16 @@ export function WorkoutPreview({
           </button>
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold leading-tight text-white line-clamp-1">{schedule.name}</h1>
-            <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-400">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 {formatClock(schedule.total_duration_seconds)}
               </span>
               <span aria-hidden="true">·</span>
               <span>{schedule.segment_count} segments</span>
+              {schedule.difficulty != null && (
+                <DifficultyBadge difficulty={schedule.difficulty} />
+              )}
             </div>
           </div>
 

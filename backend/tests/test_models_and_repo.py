@@ -69,6 +69,18 @@ class TestScheduleModels:
                 {"id": "empty_name", "name": "", "segments": [_valid_segment()]}
             )
 
+    @pytest.mark.parametrize("bad_difficulty", [0, -1, 11])
+    def test_rejects_out_of_range_difficulty(self, bad_difficulty: int) -> None:
+        with pytest.raises(ValidationError):
+            ScheduleFile.model_validate(
+                {
+                    "id": "bad_diff",
+                    "name": "Bad Difficulty",
+                    "difficulty": bad_difficulty,
+                    "segments": [_valid_segment()],
+                }
+            )
+
     @pytest.mark.parametrize(
         "overrides",
         [

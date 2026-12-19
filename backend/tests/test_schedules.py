@@ -29,17 +29,17 @@ class TestSeedInterval1:
 
         # Verify cumulative timestamps match every row of interval1.txt
         expected_ranges = [
-            (0, 240, "warmup", "6,0 km/h"),
-            (240, 720, "warmup", "10,6 km/h"),
-            (720, 960, "work", "12,5 km/h"),
-            (960, 1050, "recovery", "6,0 eller 9,5 km/h"),
-            (1050, 1230, "work", "13,2 km/h"),
-            (1230, 1320, "recovery", "6,0 eller 9,5 km/h"),
-            (1320, 1440, "work", "14,0 km/h"),
-            (1440, 1560, "recovery", "6,0 eller 9,5 km/h"),
-            (1560, 1680, "work", "14,2 km/h"),
-            (1680, 2100, "cooldown", "10,0 km/h"),
-            (2100, 2280, "cooldown", "6,0 km/h"),
+            (0, 240, "warmup", "6,0 km/h · 1% lutning"),
+            (240, 720, "warmup", "10,6 km/h · 1% lutning"),
+            (720, 960, "work", "12,5 km/h · 1% lutning"),
+            (960, 1050, "recovery", "6,0 eller 9,5 km/h · 1% lutning"),
+            (1050, 1230, "work", "13,2 km/h · 1% lutning"),
+            (1230, 1320, "recovery", "6,0 eller 9,5 km/h · 1% lutning"),
+            (1320, 1440, "work", "14,0 km/h · 1% lutning"),
+            (1440, 1560, "recovery", "6,0 eller 9,5 km/h · 1% lutning"),
+            (1560, 1680, "work", "14,2 km/h · 1% lutning"),
+            (1680, 2100, "cooldown", "10,0 km/h · 1% lutning"),
+            (2100, 2280, "cooldown", "6,0 km/h · 1% lutning"),
         ]
 
         for idx, (start, end, phase, speed) in enumerate(expected_ranges):
@@ -370,9 +370,12 @@ class TestAllSeedDataIntegrity:
         for summary in summaries:
             assert summary.id not in seen_ids, f"Duplicate schedule id: {summary.id}"
             seen_ids.add(summary.id)
+            assert summary.difficulty is not None
+            assert 1 <= summary.difficulty <= 10
 
             detail = repo.get_schedule(summary.id)
             assert detail is not None
+            assert detail.difficulty == summary.difficulty
             assert detail.segment_count == summary.segment_count
             assert detail.total_duration_seconds == summary.total_duration_seconds
             assert sum(s.duration_seconds for s in summary.phase_slices) == summary.total_duration_seconds

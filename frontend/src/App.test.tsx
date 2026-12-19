@@ -12,6 +12,7 @@ const sampleSummaries: ScheduleSummary[] = [
     id: "interval1",
     name: "Fast Finish Ladder",
     description: "Build heat through 4 speed blocks.",
+    difficulty: 6,
     total_duration_seconds: 150,
     segment_count: 3,
     phase_slices: [
@@ -26,6 +27,7 @@ const sampleDetail: ScheduleDetail = {
   id: "interval1",
   name: "Fast Finish Ladder",
   description: "Build heat through 4 speed blocks.",
+  difficulty: 6,
   total_duration_seconds: 150,
   segment_count: 3,
   segments: [
@@ -103,12 +105,14 @@ describe("App end-to-end workout flow", () => {
 
     render(<App />);
 
-    // 1. Select workout from list
+    // 1. Select workout from list (difficulty badge is visible on home list)
     const workoutBtn = await screen.findByRole("button", { name: /Fast Finish Ladder/i });
+    expect(screen.getByLabelText("Difficulty 6 out of 10")).toHaveTextContent(/^6$/);
     fireEvent.click(workoutBtn);
 
-    // 2. Preview screen renders segments, notes, and pace toggle
+    // 2. Preview screen renders segments, difficulty badge, notes, and pace toggle
     expect(await screen.findByText("Warmup Walk")).toBeInTheDocument();
+    expect(screen.getByLabelText("Difficulty 6 out of 10")).toHaveTextContent(/^6$/);
     expect(screen.getByText("Easy stride")).toBeInTheDocument();
 
     const paceToggle = screen.getByRole("button", { name: "Show min/km pace" });

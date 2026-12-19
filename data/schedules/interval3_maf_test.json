@@ -2,6 +2,7 @@
   "id": "interval3_maf_test",
   "name": "MAF Aerobic Test",
   "description": "50 min aerobic benchmark workout based on the Maffetone method (180 minus age). Progressive warmup, 30 min aerobic build (10.2 → 11.2 km/h) staying strictly below MAF heart rate cap, and gentle cooldown.",
+  "difficulty": 3,
   "segments": [
     {
       "name": "Uppvärmning: Rask gång",

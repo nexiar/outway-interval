@@ -2,6 +2,7 @@
   "id": "interval4_cruise_tempo",
   "name": "Threshold Cruise 4×6",
   "description": "50 min medium-hard tempo builder with 4 progressive 6-minute cruise blocks (11.8 → 13.0 km/h at 1% incline) and crisp 60-second walk resets.",
+  "difficulty": 6,
   "segments": [
     {
       "name": "Uppvärmning: Rask gång",
