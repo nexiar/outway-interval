@@ -55,5 +55,5 @@ Each segment takes:
 
 ## Mobile Phone Access & HTTPS Note
 
-- **Free HTTPS via GitHub Pages**: Pushing to `main` automatically runs all tests, exports `data/schedules/*.json` via Python, and deploys the PWA to `https://nexiar.github.io/outway-interval/` (with full HTTPS, **Screen Wake Lock**, and **Add to Home Screen** support).
+- **Free HTTPS via GitHub Pages**: Pushing to `main` automatically runs all tests, exports `data/schedules/*.json` via Python, and deploys the PWA to `https://interval.outway.se/` (with full HTTPS, **Screen Wake Lock**, and **Add to Home Screen** support).
 - **Local Wi-Fi (`http://<your-mac-ip>:8080`)**: The timer, phase colors, and Web Audio 3-2-1 beeps/chimes all work over plain HTTP; browsers restrict Screen Wake Lock and PWA install to `localhost` or HTTPS.
