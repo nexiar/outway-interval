@@ -6,6 +6,7 @@ import { ActiveTimer } from "./components/ActiveTimer";
 import { WorkoutList } from "./components/WorkoutList";
 import { WorkoutPreview } from "./components/WorkoutPreview";
 import { usePaceDisplay } from "./hooks/usePaceDisplay";
+import { usePwaAutoUpdate } from "./hooks/usePwaAutoUpdate";
 import type { ScheduleDetail, ScheduleSummary } from "./types/schedule";
 
 type Screen = "list" | "preview" | "active";
@@ -13,6 +14,7 @@ type Screen = "list" | "preview" | "active";
 export default function App() {
   const { showPace, toggleShowPace } = usePaceDisplay();
   const [screen, setScreen] = useState<Screen>("list");
+  const { checkForUpdate } = usePwaAutoUpdate({ canReload: screen === "list" });
   const [schedules, setSchedules] = useState<ScheduleSummary[]>([]);
   const [isLoadingList, setIsLoadingList] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
@@ -37,6 +39,11 @@ export default function App() {
   useEffect(() => {
     void loadSchedules();
   }, [loadSchedules]);
+
+  const handleRefresh = useCallback(() => {
+    void checkForUpdate();
+    void loadSchedules();
+  }, [checkForUpdate, loadSchedules]);
 
   const handleSelectSchedule = async (scheduleId: string): Promise<void> => {
     setIsLoadingDetail(true);
@@ -88,7 +95,7 @@ export default function App() {
         isLoading={isLoadingList || isLoadingDetail}
         error={listError ?? detailError}
         onSelect={(id) => void handleSelectSchedule(id)}
-        onRefresh={() => void loadSchedules()}
+        onRefresh={handleRefresh}
       />
     </>
   );
