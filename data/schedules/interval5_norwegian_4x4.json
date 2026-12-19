@@ -1,7 +1,7 @@
 {
   "id": "interval5_norwegian_4x4",
   "name": "Norwegian 4×4",
-  "description": "45 min classic VO2max workout: 12 min progressive warmup, 4 × 4 min hard intervals (13.0 → 13.6 km/h at 1% incline) with 3 min active recovery jogs (9.5 km/h), and 8 min cooldown.",
+  "description": "45 min classic VO2max workout calibrated to your HR data: 12 min progressive warmup, 4 × 4 min hard intervals at 14.0 km/h (1% incline) with 3 min active recovery jogs (9.2 km/h), and 8 min cooldown.",
   "segments": [
     {
       "name": "Uppvärmning: Rask gång",
@@ -20,63 +20,63 @@
     {
       "name": "Uppvärmning: Fartökning",
       "duration_seconds": 180,
-      "target_speed": "11,2 km/h · 1% lutning",
+      "target_speed": "11,5 km/h · 1% lutning",
       "phase": "warmup",
-      "notes": "Väck pulsen så du snabbt når rätt zon i första intervallen"
+      "notes": "Väck pulsen (~75–78 %) så du snabbt når rätt zon i första intervallen"
     },
     {
       "name": "Intervall 1 av 4",
       "duration_seconds": 240,
-      "target_speed": "13,0 km/h · 1% lutning",
+      "target_speed": "14,0 km/h · 1% lutning",
       "phase": "work",
-      "notes": "Hårt men kontrollerat (85–95 % av maxpuls) — öppna inte för hårt"
+      "notes": "Jämn stark fart (sikta in i 85–95 % av maxpuls efter ca 1,5–2 min)"
     },
     {
       "name": "Aktiv vila: Lugn jogg",
       "duration_seconds": 180,
-      "target_speed": "9,5 km/h · 1% lutning",
+      "target_speed": "9,2 km/h · 1% lutning",
       "phase": "recovery",
-      "notes": "Håll igång joggen (~70 % av maxpuls) för att skölja ur benen"
+      "notes": "Håll igång joggen (~70–75 % av maxpuls) för att skölja ur benen"
     },
     {
       "name": "Intervall 2 av 4",
       "duration_seconds": 240,
-      "target_speed": "13,2 km/h · 1% lutning",
+      "target_speed": "14,0 km/h · 1% lutning",
       "phase": "work",
-      "notes": "Hitta en stark och jämn rytm — djup andning och hög kadens"
+      "notes": "Samma fart — nu kliver pulsen naturligt upp mitt i sweet spot (88–92 %)"
     },
     {
       "name": "Aktiv vila: Lugn jogg",
       "duration_seconds": 180,
-      "target_speed": "9,5 km/h · 1% lutning",
+      "target_speed": "9,2 km/h · 1% lutning",
       "phase": "recovery",
-      "notes": "Slappna av i axlarna och samla kraft inför tredje intervallen"
+      "notes": "Slappna av i axlarna och låt pulsen sjunka inför tredje intervallen"
     },
     {
       "name": "Intervall 3 av 4",
       "duration_seconds": 240,
-      "target_speed": "13,4 km/h · 1% lutning",
+      "target_speed": "14,0 km/h · 1% lutning",
       "phase": "work",
       "notes": "Nyckelintervallen — håll hållningen och jobba aktivt med armarna"
     },
     {
       "name": "Aktiv vila: Lugn jogg",
       "duration_seconds": 180,
-      "target_speed": "9,5 km/h · 1% lutning",
+      "target_speed": "9,2 km/h · 1% lutning",
       "phase": "recovery",
       "notes": "Sista vilan — lugna andningen och ladda för finalen"
     },
     {
       "name": "Intervall 4 av 4",
       "duration_seconds": 240,
-      "target_speed": "13,6 km/h · 1% lutning",
+      "target_speed": "14,0 km/h · 1% lutning",
       "phase": "work",
-      "notes": "Sista fyra minuterna — starkt tryck hela vägen in i mål!"
+      "notes": "Sista fyra minuterna — håll farten hela vägen utan att passera 95 %"
     },
     {
       "name": "Nedvarvning: Lugn jogg",
       "duration_seconds": 300,
-      "target_speed": "9,5 km/h · 1% lutning",
+      "target_speed": "9,2 km/h · 1% lutning",
       "phase": "cooldown",
       "notes": "Snyggt jobbat! Släpp tempot och låt pulsen sjunka kontrollerat"
     },
