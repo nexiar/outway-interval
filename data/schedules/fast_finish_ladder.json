@@ -1,0 +1,146 @@
+{
+  "id": "fast_finish_ladder",
+  "name": {
+    "en": "Fast Finish Ladder",
+    "sv": "Snabb fartstege"
+  },
+  "description": {
+    "en": "38 min progressive speed workout with 4 shorter, faster blocks (12.5 → 14.2 km/h at 1% incline) bookended by easy warmup and cooldown.",
+    "sv": "38 min progressivt fartpass med 4 kortare, snabbare fartblock (12,5 → 14,2 km/h · 1% lutning) inramat av lugn uppvärmning och nedvarvning."
+  },
+  "difficulty": 5,
+  "segments": [
+    {
+      "name": {
+        "en": "Warmup: Brisk walk",
+        "sv": "Uppvärmning: Rask gång"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "warmup"
+    },
+    {
+      "name": {
+        "en": "Warmup: Easy jog",
+        "sv": "Uppvärmning: Lugn jogg"
+      },
+      "duration_seconds": 480,
+      "target_speed": {
+        "en": "10.6 km/h · 1% incline",
+        "sv": "10,6 km/h · 1% lutning"
+      },
+      "phase": "warmup"
+    },
+    {
+      "name": {
+        "en": "Speed Block 1",
+        "sv": "Fartblock 1"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "12.5 km/h · 1% incline",
+        "sv": "12,5 km/h · 1% lutning"
+      },
+      "phase": "work"
+    },
+    {
+      "name": {
+        "en": "Active recovery (walk or easy jog)",
+        "sv": "Aktiv vila (gång eller lugn jogg)"
+      },
+      "duration_seconds": 90,
+      "target_speed": {
+        "en": "6.0 or 9.5 km/h · 1% incline",
+        "sv": "6,0 eller 9,5 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Speed Block 2",
+        "sv": "Fartblock 2"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "13.2 km/h · 1% incline",
+        "sv": "13,2 km/h · 1% lutning"
+      },
+      "phase": "work"
+    },
+    {
+      "name": {
+        "en": "Active recovery (walk or easy jog)",
+        "sv": "Aktiv vila (gång eller lugn jogg)"
+      },
+      "duration_seconds": 90,
+      "target_speed": {
+        "en": "6.0 or 9.5 km/h · 1% incline",
+        "sv": "6,0 eller 9,5 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Speed Block 3",
+        "sv": "Fartblock 3"
+      },
+      "duration_seconds": 120,
+      "target_speed": {
+        "en": "14.0 km/h · 1% incline",
+        "sv": "14,0 km/h · 1% lutning"
+      },
+      "phase": "work"
+    },
+    {
+      "name": {
+        "en": "Active recovery (walk or easy jog)",
+        "sv": "Aktiv vila (gång eller lugn jogg)"
+      },
+      "duration_seconds": 120,
+      "target_speed": {
+        "en": "6.0 or 9.5 km/h · 1% incline",
+        "sv": "6,0 eller 9,5 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Speed Block 4",
+        "sv": "Fartblock 4"
+      },
+      "duration_seconds": 120,
+      "target_speed": {
+        "en": "14.2 km/h · 1% incline",
+        "sv": "14,2 km/h · 1% lutning"
+      },
+      "phase": "work"
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy jog",
+        "sv": "Nedvarvning: Lugn jogg"
+      },
+      "duration_seconds": 420,
+      "target_speed": {
+        "en": "10.0 km/h · 1% incline",
+        "sv": "10,0 km/h · 1% lutning"
+      },
+      "phase": "cooldown"
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy walk",
+        "sv": "Nedvarvning: Lugn gång"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "cooldown"
+    }
+  ]
+}

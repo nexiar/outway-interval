@@ -2,6 +2,7 @@ import { ArrowLeft, Clock, Gauge, Play } from "lucide-react";
 
 import { formatPaceFromTargetSpeed } from "../engine/pace";
 import { formatClock } from "../engine/timer";
+import { useI18n } from "../i18n";
 import { PHASE_THEMES } from "../theme/phases";
 import type { Phase, ScheduleDetail } from "../types/schedule";
 import { DifficultyBadge } from "./DifficultyBadge";
@@ -24,6 +25,9 @@ export function WorkoutPreview({
   onBack,
   onStart,
 }: WorkoutPreviewProps) {
+  const { t, text } = useI18n();
+  const scheduleName = text(schedule.name);
+  const scheduleDescription = text(schedule.description);
   const phaseSlices = schedule.segments.map((seg) => ({
     phase: seg.phase,
     duration_seconds: seg.duration_seconds,
@@ -44,20 +48,22 @@ export function WorkoutPreview({
           <button
             type="button"
             onClick={onBack}
-            aria-label="Back to workouts"
+            aria-label={t.preview.backAria}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-slate-200 transition active:scale-95 hover:bg-slate-800"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="text-lg font-bold leading-tight text-white line-clamp-1">{schedule.name}</h1>
+            <h1 className="text-lg font-bold leading-tight text-white line-clamp-1">
+              {scheduleName}
+            </h1>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 {formatClock(schedule.total_duration_seconds)}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{schedule.segment_count} segments</span>
+              <span>{t.preview.segments(schedule.segment_count)}</span>
               {schedule.difficulty != null && (
                 <DifficultyBadge difficulty={schedule.difficulty} />
               )}
@@ -68,7 +74,7 @@ export function WorkoutPreview({
             type="button"
             onClick={onTogglePace}
             aria-pressed={showPace}
-            aria-label={showPace ? "Hide min/km pace" : "Show min/km pace"}
+            aria-label={showPace ? t.preview.hidePaceAria : t.preview.showPaceAria}
             className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-bold tracking-tight transition active:scale-95 ${
               showPace
                 ? "border-orange-400/60 bg-orange-500/20 text-orange-200"
@@ -88,11 +94,11 @@ export function WorkoutPreview({
           paddingBottom: "calc(5.5rem + env(safe-area-inset-bottom, 0px))",
         }}
       >
-        {schedule.description && (
-          <p className="text-sm leading-relaxed text-slate-300">{schedule.description}</p>
+        {scheduleDescription && (
+          <p className="text-sm leading-relaxed text-slate-300">{scheduleDescription}</p>
         )}
 
-        <section aria-label="Intensity overview" className="space-y-2.5">
+        <section aria-label={t.preview.intensityOverviewAria} className="space-y-2.5">
           <PhaseBar slices={phaseSlices} heightClass="h-3" />
           <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-400">
             {PHASE_LEGEND.map((phase) => (
@@ -101,17 +107,20 @@ export function WorkoutPreview({
                   className={`h-2.5 w-2.5 rounded-full ${PHASE_THEMES[phase].barColor}`}
                   aria-hidden="true"
                 />
-                {PHASE_THEMES[phase].label}
+                {t.phases[phase]}
               </span>
             ))}
           </div>
         </section>
 
-        <section aria-label="Workout segments">
+        <section aria-label={t.preview.workoutSegmentsAria}>
           <ol className="space-y-2.5">
             {schedule.segments.map((seg) => {
               const theme = PHASE_THEMES[seg.phase];
-              const pace = showPace ? formatPaceFromTargetSpeed(seg.target_speed) : null;
+              const segName = text(seg.name);
+              const segSpeed = text(seg.target_speed);
+              const segNotes = text(seg.notes);
+              const pace = showPace ? formatPaceFromTargetSpeed(segSpeed) : null;
               return (
                 <li
                   key={seg.index}
@@ -125,7 +134,7 @@ export function WorkoutPreview({
                           {formatClock(seg.start_seconds)}–{formatClock(seg.end_seconds)}
                         </span>
                         <h2 className="mt-0.5 text-base font-semibold leading-snug text-white">
-                          {seg.name}
+                          {segName}
                         </h2>
                       </div>
                       <span className="shrink-0 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-200">
@@ -137,7 +146,7 @@ export function WorkoutPreview({
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-100">
                           <Gauge className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                          {seg.target_speed}
+                          {segSpeed}
                         </span>
                         {pace && (
                           <span className="text-xs font-medium tabular-nums text-slate-400">
@@ -148,11 +157,11 @@ export function WorkoutPreview({
                       <span
                         className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${theme.badgeBg}`}
                       >
-                        {theme.label}
+                        {t.phases[seg.phase]}
                       </span>
                     </div>
 
-                    {seg.notes && <p className="text-xs text-slate-400">{seg.notes}</p>}
+                    {segNotes && <p className="text-xs text-slate-400">{segNotes}</p>}
                   </div>
                 </li>
               );
@@ -177,7 +186,7 @@ export function WorkoutPreview({
             className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 px-6 py-4 text-lg font-bold text-white shadow-lg shadow-rose-950/60 transition active:scale-[0.98] hover:brightness-110"
           >
             <Play className="h-5 w-5 fill-current" aria-hidden="true" />
-            Start Workout
+            {t.preview.startWorkout}
           </button>
         </div>
       </div>

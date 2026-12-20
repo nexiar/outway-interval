@@ -1,0 +1,238 @@
+{
+  "id": "threshold_cruise_4x6",
+  "name": {
+    "en": "Threshold Cruise 4×6",
+    "sv": "Tröskeltempo 4×6"
+  },
+  "description": {
+    "en": "50 min medium-hard tempo builder with 4 progressive 6-minute cruise blocks (11.8 → 13.0 km/h at 1% incline) and crisp 60-second walk resets.",
+    "sv": "50 min medelhårt tempopass med 4 progressiva 6-minutersblock (11,8 → 13,0 km/h · 1% lutning) och korta 60-sekunders gångvilor."
+  },
+  "difficulty": 6,
+  "segments": [
+    {
+      "name": {
+        "en": "Warmup: Brisk walk",
+        "sv": "Uppvärmning: Rask gång"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Easy start — wake up your legs and find tall posture",
+        "sv": "Lugn start — väck benen och hitta bra hållning"
+      }
+    },
+    {
+      "name": {
+        "en": "Warmup: Easy jog",
+        "sv": "Uppvärmning: Lugn jogg"
+      },
+      "duration_seconds": 300,
+      "target_speed": {
+        "en": "10.0 km/h · 1% incline",
+        "sv": "10,0 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Relaxed stride, loose shoulders, and steady breathing",
+        "sv": "Avslappnat steg, mjuka axlar och jämn andning"
+      }
+    },
+    {
+      "name": {
+        "en": "Warmup: Smooth build",
+        "sv": "Uppvärmning: Mjuk fartökning"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "11.2 km/h · 1% incline",
+        "sv": "11,2 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Final prep before the first tempo block",
+        "sv": "Sista förberedelsen inför första tempoblocket"
+      }
+    },
+    {
+      "name": {
+        "en": "Short walk recovery",
+        "sv": "Kort gångvila"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Quick breather and focus before the first tempo block",
+        "sv": "Kort andhämtning och fokus inför första tempoblocket"
+      }
+    },
+    {
+      "name": {
+        "en": "Tempo Block 1: Find the flow",
+        "sv": "Tempoblock 1: Hitta flytet"
+      },
+      "duration_seconds": 360,
+      "target_speed": {
+        "en": "11.8 km/h · 1% incline",
+        "sv": "11,8 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Comfortably hard — steady rhythm without forcing",
+        "sv": "Bekvämt ansträngande — stabil rytm utan att jaga"
+      }
+    },
+    {
+      "name": {
+        "en": "Short walk recovery",
+        "sv": "Kort gångvila"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Take a couple of deep breaths and shake out your legs",
+        "sv": "Ta ett par djupa andetag och skaka loss benen"
+      }
+    },
+    {
+      "name": {
+        "en": "Tempo Block 2: Steady pressure",
+        "sv": "Tempoblock 2: Stabilt tryck"
+      },
+      "duration_seconds": 360,
+      "target_speed": {
+        "en": "12.2 km/h · 1% incline",
+        "sv": "12,2 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Keep your cadence smooth and eyes forward",
+        "sv": "Håll kadensen jämn och blicken framåt"
+      }
+    },
+    {
+      "name": {
+        "en": "Short walk recovery",
+        "sv": "Kort gångvila"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Bring heart rate down and grab a quick sip of water",
+        "sv": "Sänk pulsen och fyll på med en klunk vatten"
+      }
+    },
+    {
+      "name": {
+        "en": "Tempo Block 3: Controlled lift",
+        "sv": "Tempoblock 3: Kontrollerad ökning"
+      },
+      "duration_seconds": 360,
+      "target_speed": {
+        "en": "12.6 km/h · 1% incline",
+        "sv": "12,6 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Starting to feel the work — stay relaxed through the arms",
+        "sv": "Nu börjar passet kännas — jobba avslappnat med armarna"
+      }
+    },
+    {
+      "name": {
+        "en": "Short walk recovery",
+        "sv": "Kort gångvila"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Final rest before the closing block — reset and go!",
+        "sv": "Sista vilan före avslutande blocket — ladda om!"
+      }
+    },
+    {
+      "name": {
+        "en": "Tempo Block 4: Strong finish",
+        "sv": "Tempoblock 4: Stark finish"
+      },
+      "duration_seconds": 360,
+      "target_speed": {
+        "en": "13.0 km/h · 1% incline",
+        "sv": "13,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Final six minutes — hold strong all the way to the line!",
+        "sv": "Sista sex minuterna — håll trycket hela vägen in!"
+      }
+    },
+    {
+      "name": {
+        "en": "Short walk recovery",
+        "sv": "Kort gångvila"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Great work! Catch your breath before the cooldown",
+        "sv": "Snyggt jobbat! Samla andan inför nedvarvningen"
+      }
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy jog",
+        "sv": "Nedvarvning: Lugn jogg"
+      },
+      "duration_seconds": 360,
+      "target_speed": {
+        "en": "10.0 km/h · 1% incline",
+        "sv": "10,0 km/h · 1% lutning"
+      },
+      "phase": "cooldown",
+      "notes": {
+        "en": "Ease off the tempo and bring heart rate down smoothly",
+        "sv": "Släpp tempot och låt pulsen sjunka kontrollerat"
+      }
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy walk",
+        "sv": "Nedvarvning: Lugn gång"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "5.8 km/h · 1% incline",
+        "sv": "5,8 km/h · 1% lutning"
+      },
+      "phase": "cooldown",
+      "notes": {
+        "en": "Relaxed walk and calm breathing",
+        "sv": "Avslappnad gång och lugn andning"
+      }
+    }
+  ]
+}

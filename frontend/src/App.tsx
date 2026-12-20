@@ -7,11 +7,13 @@ import { WorkoutList } from "./components/WorkoutList";
 import { WorkoutPreview } from "./components/WorkoutPreview";
 import { usePaceDisplay } from "./hooks/usePaceDisplay";
 import { usePwaAutoUpdate } from "./hooks/usePwaAutoUpdate";
+import { I18nProvider, useI18n } from "./i18n";
 import type { ScheduleDetail, ScheduleSummary } from "./types/schedule";
 
 type Screen = "list" | "preview" | "active";
 
-export default function App() {
+function AppContent() {
+  const { t } = useI18n();
   const { showPace, toggleShowPace } = usePaceDisplay();
   const [screen, setScreen] = useState<Screen>("list");
   const { checkForUpdate } = usePwaAutoUpdate({ canReload: screen === "list" });
@@ -30,11 +32,11 @@ export default function App() {
       const data = await fetchSchedules();
       setSchedules(data);
     } catch (err) {
-      setListError(err instanceof Error ? err.message : "Unable to reach the backend API.");
+      setListError(err instanceof Error ? err.message : t.list.errorFallback);
     } finally {
       setIsLoadingList(false);
     }
-  }, []);
+  }, [t.list.errorFallback]);
 
   useEffect(() => {
     void loadSchedules();
@@ -53,7 +55,7 @@ export default function App() {
       setSelectedSchedule(detail);
       setScreen("preview");
     } catch (err) {
-      setDetailError(err instanceof Error ? err.message : "Failed to load workout details.");
+      setDetailError(err instanceof Error ? err.message : t.list.detailErrorFallback);
     } finally {
       setIsLoadingDetail(false);
     }
@@ -89,14 +91,20 @@ export default function App() {
   }
 
   return (
-    <>
-      <WorkoutList
-        schedules={schedules}
-        isLoading={isLoadingList || isLoadingDetail}
-        error={listError ?? detailError}
-        onSelect={(id) => void handleSelectSchedule(id)}
-        onRefresh={handleRefresh}
-      />
-    </>
+    <WorkoutList
+      schedules={schedules}
+      isLoading={isLoadingList || isLoadingDetail}
+      error={listError ?? detailError}
+      onSelect={(id) => void handleSelectSchedule(id)}
+      onRefresh={handleRefresh}
+    />
+  );
+}
+
+export default function App() {
+  return (
+    <I18nProvider>
+      <AppContent />
+    </I18nProvider>
   );
 }

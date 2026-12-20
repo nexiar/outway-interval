@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from app.config import DEFAULT_SCHEDULES_DIR
 from app.export_static import export_static_schedules
 from app.main import create_app
+from app.models import LocalizedText, OptionalLocalizedText
 from app.repositories import JsonFileScheduleRepository
 
 
@@ -15,15 +16,15 @@ def _write_json(path: Path, payload: object) -> None:
 
 
 @pytest.mark.unit
-class TestSeedInterval1:
-    """Verify the real data/schedules/interval1.json matches interval1.txt."""
+class TestSeedFastFinishLadder:
+    """Verify data/schedules/fast_finish_ladder.json loads with expected segments."""
 
-    def test_interval1_loads_with_expected_segments_and_timestamps(self) -> None:
+    def test_fast_finish_ladder_loads_with_expected_segments_and_timestamps(self) -> None:
         repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
-        schedule = repo.get_schedule("interval1")
+        schedule = repo.get_schedule("fast_finish_ladder")
 
         assert schedule is not None
-        assert schedule.id == "interval1"
+        assert schedule.id == "fast_finish_ladder"
         assert schedule.segment_count == 11
         assert schedule.total_duration_seconds == 38 * 60  # 2280 seconds = 38:00
 
@@ -48,7 +49,9 @@ class TestSeedInterval1:
             assert seg.start_seconds == start
             assert seg.end_seconds == end
             assert seg.phase == phase
-            assert seg.target_speed == speed
+            assert isinstance(seg.target_speed, LocalizedText)
+            assert seg.target_speed.sv == speed
+            assert seg.target_speed.en
 
 
 @pytest.mark.unit
@@ -152,21 +155,21 @@ class TestSchedulesApi:
 
         data = response.json()
         assert len(data) >= 1
-        interval1 = next(item for item in data if item["id"] == "interval1")
-        assert interval1["total_duration_seconds"] == 2280
-        assert interval1["segment_count"] == 11
-        assert len(interval1["phase_slices"]) == 11
-        assert interval1["phase_slices"][0] == {"phase": "warmup", "duration_seconds": 240}
+        fast_finish = next(item for item in data if item["id"] == "fast_finish_ladder")
+        assert fast_finish["total_duration_seconds"] == 2280
+        assert fast_finish["segment_count"] == 11
+        assert len(fast_finish["phase_slices"]) == 11
+        assert fast_finish["phase_slices"][0] == {"phase": "warmup", "duration_seconds": 240}
 
     def test_get_schedule_detail(self) -> None:
         client = self._make_client()
-        response = client.get("/api/v1/schedules/interval1")
+        response = client.get("/api/v1/schedules/fast_finish_ladder")
         assert response.status_code == 200
 
         data = response.json()
-        assert data["id"] == "interval1"
+        assert data["id"] == "fast_finish_ladder"
         assert data["total_duration_seconds"] == 2280
-        assert data["segments"][2]["name"] == "Fartblock 1"
+        assert data["segments"][2]["name"] == {"en": "Speed Block 1", "sv": "Fartblock 1"}
         assert data["segments"][2]["start_seconds"] == 720
         assert data["segments"][2]["end_seconds"] == 960
 
@@ -184,14 +187,14 @@ class TestSchedulesApi:
 
 @pytest.mark.unit
 class TestSeedMafTest:
-    """Verify data/schedules/interval3_maf_test.json loads with expected segments."""
+    """Verify data/schedules/maf_aerobic_test.json loads with expected segments."""
 
     def test_maf_test_loads_with_expected_segments_and_timestamps(self) -> None:
         repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
-        schedule = repo.get_schedule("interval3_maf_test")
+        schedule = repo.get_schedule("maf_aerobic_test")
 
         assert schedule is not None
-        assert schedule.id == "interval3_maf_test"
+        assert schedule.id == "maf_aerobic_test"
         assert schedule.segment_count == 8
         assert schedule.total_duration_seconds == 50 * 60  # 3000 seconds = 50:00
 
@@ -212,19 +215,21 @@ class TestSeedMafTest:
             assert seg.start_seconds == start
             assert seg.end_seconds == end
             assert seg.phase == phase
-            assert seg.target_speed == speed
+            assert isinstance(seg.target_speed, LocalizedText)
+            assert seg.target_speed.sv == speed
+            assert seg.target_speed.en
 
 
 @pytest.mark.unit
 class TestSeedCruiseTempo:
-    """Verify data/schedules/interval4_cruise_tempo.json loads with expected 50-min structure."""
+    """Verify data/schedules/threshold_cruise_4x6.json loads with expected 50-min structure."""
 
     def test_cruise_tempo_loads_with_expected_segments_and_timestamps(self) -> None:
         repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
-        schedule = repo.get_schedule("interval4_cruise_tempo")
+        schedule = repo.get_schedule("threshold_cruise_4x6")
 
         assert schedule is not None
-        assert schedule.id == "interval4_cruise_tempo"
+        assert schedule.id == "threshold_cruise_4x6"
         assert schedule.segment_count == 14
         assert schedule.total_duration_seconds == 50 * 60  # 3000 seconds = 50:00
 
@@ -251,19 +256,21 @@ class TestSeedCruiseTempo:
             assert seg.start_seconds == start
             assert seg.end_seconds == end
             assert seg.phase == phase
-            assert seg.target_speed == speed
+            assert isinstance(seg.target_speed, LocalizedText)
+            assert seg.target_speed.sv == speed
+            assert seg.target_speed.en
 
 
 @pytest.mark.unit
 class TestSeedNorwegian4x4:
-    """Verify data/schedules/interval5_norwegian_4x4.json loads with expected 45-min structure."""
+    """Verify data/schedules/norwegian_4x4.json loads with expected 45-min structure."""
 
     def test_norwegian_4x4_loads_with_expected_segments_and_timestamps(self) -> None:
         repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
-        schedule = repo.get_schedule("interval5_norwegian_4x4")
+        schedule = repo.get_schedule("norwegian_4x4")
 
         assert schedule is not None
-        assert schedule.id == "interval5_norwegian_4x4"
+        assert schedule.id == "norwegian_4x4"
         assert schedule.segment_count == 12
         assert schedule.total_duration_seconds == 45 * 60  # 2700 seconds = 45:00
 
@@ -288,7 +295,9 @@ class TestSeedNorwegian4x4:
             assert seg.start_seconds == start
             assert seg.end_seconds == end
             assert seg.phase == phase
-            assert seg.target_speed == speed
+            assert isinstance(seg.target_speed, LocalizedText)
+            assert seg.target_speed.sv == speed
+            assert seg.target_speed.en
 
 
 @pytest.mark.unit
@@ -299,16 +308,16 @@ class TestStaticExport:
 
         summaries = json.loads((tmp_path / "schedules.json").read_text(encoding="utf-8"))
         ids = {item["id"] for item in summaries}
-        assert "interval1" in ids
-        assert "interval2_hills" in ids
-        assert "interval3_maf_test" in ids
-        assert "interval4_cruise_tempo" in ids
-        assert "interval5_norwegian_4x4" in ids
+        assert "fast_finish_ladder" in ids
+        assert "rolling_hill_climbs" in ids
+        assert "maf_aerobic_test" in ids
+        assert "threshold_cruise_4x6" in ids
+        assert "norwegian_4x4" in ids
 
         detail = json.loads(
-            (tmp_path / "schedules" / "interval1.json").read_text(encoding="utf-8")
+            (tmp_path / "schedules" / "fast_finish_ladder.json").read_text(encoding="utf-8")
         )
-        assert detail["id"] == "interval1"
+        assert detail["id"] == "fast_finish_ladder"
         assert detail["total_duration_seconds"] == 2280
         assert detail["segments"][2]["start_seconds"] == 720
         assert detail["segments"][2]["end_seconds"] == 960
@@ -316,14 +325,14 @@ class TestStaticExport:
 
 @pytest.mark.unit
 class TestSeedHills:
-    """Verify data/schedules/interval2_hills.json loads with expected segments."""
+    """Verify data/schedules/rolling_hill_climbs.json loads with expected segments."""
 
     def test_hills_loads_with_expected_segments_and_timestamps(self) -> None:
         repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
-        schedule = repo.get_schedule("interval2_hills")
+        schedule = repo.get_schedule("rolling_hill_climbs")
 
         assert schedule is not None
-        assert schedule.id == "interval2_hills"
+        assert schedule.id == "rolling_hill_climbs"
         assert schedule.segment_count == 13
         assert schedule.total_duration_seconds == 38 * 60  # 2280 seconds = 38:00
 
@@ -349,7 +358,9 @@ class TestSeedHills:
             assert seg.start_seconds == start
             assert seg.end_seconds == end
             assert seg.phase == phase
-            assert seg.target_speed == speed
+            assert isinstance(seg.target_speed, LocalizedText)
+            assert seg.target_speed.sv == speed
+            assert seg.target_speed.en
 
 
 @pytest.mark.unit
@@ -372,6 +383,9 @@ class TestAllSeedDataIntegrity:
             seen_ids.add(summary.id)
             assert summary.difficulty is not None
             assert 1 <= summary.difficulty <= 10
+            assert isinstance(summary.name, LocalizedText)
+            assert isinstance(summary.description, OptionalLocalizedText)
+            assert summary.description.en and summary.description.sv
 
             detail = repo.get_schedule(summary.id)
             assert detail is not None
@@ -386,6 +400,11 @@ class TestAllSeedDataIntegrity:
                 assert seg.start_seconds == cursor
                 assert seg.end_seconds == cursor + seg.duration_seconds
                 assert seg.duration_seconds > 0
+                assert isinstance(seg.name, LocalizedText)
+                assert isinstance(seg.target_speed, LocalizedText)
+                if seg.notes is not None:
+                    assert isinstance(seg.notes, OptionalLocalizedText)
+                    assert seg.notes.en and seg.notes.sv
                 cursor = seg.end_seconds
             assert cursor == detail.total_duration_seconds
 

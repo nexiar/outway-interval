@@ -1,5 +1,7 @@
 import { Flame } from "lucide-react";
 
+import { useI18n } from "../i18n";
+
 interface DifficultyBadgeProps {
   difficulty: number;
 }
@@ -18,10 +20,12 @@ function getDifficultyBadgeClasses(difficulty: number): string {
 }
 
 export function DifficultyBadge({ difficulty }: DifficultyBadgeProps) {
+  const { t } = useI18n();
+
   return (
     <span
-      aria-label={`Difficulty ${difficulty} out of 10`}
-      title={`Difficulty ${difficulty}/10`}
+      aria-label={t.difficulty.ariaLabel(difficulty)}
+      title={t.difficulty.title(difficulty)}
       className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center gap-1 rounded-full border px-2 text-[11px] font-bold leading-none tabular-nums ${getDifficultyBadgeClasses(difficulty)}`}
     >
       <Flame className="h-3 w-3" aria-hidden="true" />

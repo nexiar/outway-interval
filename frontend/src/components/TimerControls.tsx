@@ -1,5 +1,7 @@
 import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 
+import { useI18n } from "../i18n";
+
 interface TimerControlsProps {
   isPaused: boolean;
   onPrevious: () => void;
@@ -13,12 +15,14 @@ export function TimerControls({
   onTogglePlayPause,
   onNext,
 }: TimerControlsProps) {
+  const { t } = useI18n();
+
   return (
     <div className="flex items-center justify-center gap-4 sm:gap-6">
       <button
         type="button"
         onClick={onPrevious}
-        aria-label="Previous segment"
+        aria-label={t.timer.previousSegmentAria}
         className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white transition active:scale-95 hover:bg-black/35"
       >
         <SkipBack className="h-5 w-5 sm:h-6 sm:w-6 fill-current" aria-hidden="true" />
@@ -27,7 +31,7 @@ export function TimerControls({
       <button
         type="button"
         onClick={onTogglePlayPause}
-        aria-label={isPaused ? "Resume workout" : "Pause workout"}
+        aria-label={isPaused ? t.timer.resumeWorkoutAria : t.timer.pauseWorkoutAria}
         className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-white text-slate-950 shadow-xl shadow-black/30 transition active:scale-95 hover:bg-slate-100"
       >
         {isPaused ? (
@@ -40,7 +44,7 @@ export function TimerControls({
       <button
         type="button"
         onClick={onNext}
-        aria-label="Next segment"
+        aria-label={t.timer.nextSegmentAria}
         className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white transition active:scale-95 hover:bg-black/35"
       >
         <SkipForward className="h-5 w-5 sm:h-6 sm:w-6 fill-current" aria-hidden="true" />

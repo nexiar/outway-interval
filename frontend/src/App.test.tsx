@@ -202,4 +202,60 @@ describe("App end-to-end workout flow", () => {
       expect(screen.getByRole("button", { name: /Start Workout/i })).toBeInTheDocument();
     });
   });
+
+  it("switches both UI and localized workout content between English and Swedish", async () => {
+    const localizedSummary: ScheduleSummary[] = [
+      {
+        id: "interval1",
+        name: { en: "Fast Finish Ladder", sv: "Snabb fartstege" },
+        description: { en: "English desc", sv: "Svensk beskrivning" },
+        difficulty: 5,
+        total_duration_seconds: 150,
+        segment_count: 1,
+        phase_slices: [{ phase: "work", duration_seconds: 150 }],
+      },
+    ];
+    const localizedDetail: ScheduleDetail = {
+      id: "interval1",
+      name: { en: "Fast Finish Ladder", sv: "Snabb fartstege" },
+      description: { en: "English desc", sv: "Svensk beskrivning" },
+      difficulty: 5,
+      total_duration_seconds: 150,
+      segment_count: 1,
+      segments: [
+        {
+          index: 0,
+          name: { en: "Speed Block 1", sv: "Fartblock 1" },
+          duration_seconds: 150,
+          target_speed: { en: "12.5 km/h · 1% incline", sv: "12,5 km/h · 1% lutning" },
+          phase: "work",
+          notes: { en: "Stay tall", sv: "Rak hållning" },
+          start_seconds: 0,
+          end_seconds: 150,
+        },
+      ],
+    };
+
+    vi.spyOn(schedulesApi, "fetchSchedules").mockResolvedValueOnce(localizedSummary);
+    vi.spyOn(schedulesApi, "fetchSchedule").mockResolvedValueOnce(localizedDetail);
+
+    render(<App />);
+
+    // Starts in English (jsdom default en-US)
+    expect(await screen.findByText("Select a workout schedule")).toBeInTheDocument();
+    expect(screen.getByText("Fast Finish Ladder")).toBeInTheDocument();
+
+    // Switch to Swedish via header toggle
+    fireEvent.click(screen.getByRole("button", { name: "Switch language to Swedish" }));
+    expect(screen.getByText("Välj ett träningspass")).toBeInTheDocument();
+    expect(screen.getByText("Snabb fartstege")).toBeInTheDocument();
+    expect(screen.getByLabelText("Svårighetsgrad 5 av 10")).toBeInTheDocument();
+
+    // Open workout preview -> everything renders in Swedish
+    fireEvent.click(screen.getByRole("button", { name: /Snabb fartstege/i }));
+    expect(await screen.findByText("Fartblock 1")).toBeInTheDocument();
+    expect(screen.getByText("12,5 km/h · 1% lutning")).toBeInTheDocument();
+    expect(screen.getByText("Rak hållning")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Starta pass/i })).toBeInTheDocument();
+  });
 });

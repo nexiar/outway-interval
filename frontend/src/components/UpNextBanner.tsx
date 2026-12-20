@@ -2,6 +2,7 @@ import { ArrowRight, Flag, Gauge } from "lucide-react";
 
 import { formatPaceFromTargetSpeed } from "../engine/pace";
 import { formatClock } from "../engine/timer";
+import { useI18n } from "../i18n";
 import { PHASE_THEMES } from "../theme/phases";
 import type { SegmentDetail } from "../types/schedule";
 
@@ -20,6 +21,7 @@ export function UpNextBanner({
   showPace = false,
   hidden = false,
 }: UpNextBannerProps) {
+  const { t, text } = useI18n();
   const visibilityClass = hidden
     ? "pointer-events-none opacity-0 scale-95"
     : "opacity-100 scale-100";
@@ -34,9 +36,9 @@ export function UpNextBanner({
           <Flag className="h-5 w-5 text-white/90" aria-hidden="true" />
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-white/75">
-              Up Next
+              {t.upNext.upNext}
             </p>
-            <p className="text-base font-bold text-white">Workout Complete</p>
+            <p className="text-base font-bold text-white">{t.upNext.workoutComplete}</p>
           </div>
         </div>
       </div>
@@ -44,7 +46,9 @@ export function UpNextBanner({
   }
 
   const nextTheme = PHASE_THEMES[nextSegment.phase];
-  const nextPace = showPace ? formatPaceFromTargetSpeed(nextSegment.target_speed) : null;
+  const nextName = text(nextSegment.name);
+  const nextSpeed = text(nextSegment.target_speed);
+  const nextPace = showPace ? formatPaceFromTargetSpeed(nextSpeed) : null;
 
   return (
     <div
@@ -54,25 +58,25 @@ export function UpNextBanner({
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/80">
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          Up Next
+          {t.upNext.upNext}
         </span>
         <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tabular-nums text-white/90">
           <span
             className={`h-2 w-2 rounded-full ${nextTheme.barColor}`}
             aria-hidden="true"
           />
-          {nextTheme.label} · {formatClock(nextSegment.duration_seconds)}
+          {t.phases[nextSegment.phase]} · {formatClock(nextSegment.duration_seconds)}
         </span>
       </div>
 
       <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="min-w-0 text-sm sm:text-base font-bold leading-snug text-white line-clamp-1">
-          {nextSegment.name}
+          {nextName}
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-black/30 px-2 py-0.5 sm:px-2.5 sm:py-0.5 text-xs sm:text-sm font-bold text-white">
             <Gauge className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-white/80" aria-hidden="true" />
-            {nextSegment.target_speed}
+            {nextSpeed}
           </span>
           {nextPace && (
             <span className="text-[11px] sm:text-xs font-semibold tabular-nums text-white/75">
@@ -100,6 +104,7 @@ export function UpNextSpotlight({
   secondsRemaining,
   showPace = false,
 }: UpNextSpotlightProps) {
+  const { t, text } = useI18n();
   const isFinalCountdown = secondsRemaining <= 3;
 
   if (!nextSegment) {
@@ -111,7 +116,7 @@ export function UpNextSpotlight({
       >
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/25 px-2.5 py-1 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-emerald-200">
           <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-          Finish In
+          {t.upNext.finishIn}
         </span>
 
         <div
@@ -122,14 +127,20 @@ export function UpNextSpotlight({
           {secondsRemaining}
         </div>
 
-        <p className="mt-2 sm:mt-3 text-xl sm:text-2xl font-black text-white">Workout Complete</p>
-        <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm font-medium text-white/80">Strong finish!</p>
+        <p className="mt-2 sm:mt-3 text-xl sm:text-2xl font-black text-white">
+          {t.upNext.workoutComplete}
+        </p>
+        <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm font-medium text-white/80">
+          {t.upNext.strongFinish}
+        </p>
       </div>
     );
   }
 
   const nextTheme = PHASE_THEMES[nextSegment.phase];
-  const nextPace = showPace ? formatPaceFromTargetSpeed(nextSegment.target_speed) : null;
+  const nextName = text(nextSegment.name);
+  const nextSpeed = text(nextSegment.target_speed);
+  const nextPace = showPace ? formatPaceFromTargetSpeed(nextSpeed) : null;
 
   return (
     <div
@@ -140,7 +151,7 @@ export function UpNextSpotlight({
       <div className="flex items-center justify-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-white">
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          Switch In
+          {t.upNext.switchIn}
         </span>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${nextTheme.badgeBg}`}
@@ -149,7 +160,7 @@ export function UpNextSpotlight({
             className={`h-2 w-2 rounded-full ${nextTheme.barColor}`}
             aria-hidden="true"
           />
-          {nextTheme.label}
+          {t.phases[nextSegment.phase]}
         </span>
       </div>
 
@@ -165,12 +176,12 @@ export function UpNextSpotlight({
       {/* Prominent next speed target */}
       <div className="mt-3 sm:mt-4 rounded-2xl border border-white/25 bg-black/25 px-4 py-3 sm:px-5 sm:py-5">
         <p className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-white/75">
-          Next Speed
+          {t.upNext.nextSpeed}
         </p>
         <div className="mt-1 sm:mt-1.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           <Gauge className="h-6 w-6 sm:h-8 sm:w-8 shrink-0 text-amber-300" aria-hidden="true" />
           <span className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl md:text-5xl">
-            {nextSegment.target_speed}
+            {nextSpeed}
           </span>
         </div>
         {nextPace && (
@@ -182,7 +193,7 @@ export function UpNextSpotlight({
 
       {/* Concise next segment label + duration */}
       <p className="mt-3 sm:mt-4 text-base sm:text-lg font-bold leading-snug text-white line-clamp-1">
-        {nextSegment.name}
+        {nextName}
       </p>
       <p className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-white/80">
         {formatClock(nextSegment.duration_seconds)}

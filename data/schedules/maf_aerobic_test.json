@@ -1,0 +1,142 @@
+{
+  "id": "maf_aerobic_test",
+  "name": {
+    "en": "MAF Aerobic Test",
+    "sv": "MAF-aerobtest"
+  },
+  "description": {
+    "en": "50 min aerobic benchmark workout based on the Maffetone method (180 minus age). Progressive warmup, 30 min aerobic build (10.2 → 11.2 km/h) staying strictly below MAF heart rate cap, and gentle cooldown.",
+    "sv": "50 min aerobt referenspass baserat på Maffetone-metoden (180 minus ålder). Progressiv uppvärmning, 30 min aerob uppbyggnad (10,2 → 11,2 km/h) strikt under MAF-pulstaket och lugn nedvarvning."
+  },
+  "difficulty": 3,
+  "segments": [
+    {
+      "name": {
+        "en": "Warmup: Brisk walk",
+        "sv": "Uppvärmning: Rask gång"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Easy start — wake up the body and engage deep belly breathing",
+        "sv": "Lugn start — väck kroppen och aktivera djup bukandning"
+      }
+    },
+    {
+      "name": {
+        "en": "Warmup: Very easy jog",
+        "sv": "Uppvärmning: Mycket lugn jogg"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "8.5 km/h · 1% incline",
+        "sv": "8,5 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Keep heart rate very low, breathe through your nose, stay relaxed",
+        "sv": "Håll pulsen mycket låg, andas genom näsan och hitta avslappnad hållning"
+      }
+    },
+    {
+      "name": {
+        "en": "Warmup: Pre-MAF jog",
+        "sv": "Uppvärmning: Inför MAF-jogg"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "9.5 km/h · 1% incline",
+        "sv": "9,5 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Smooth transition toward your aerobic zone. Effort should feel completely effortless",
+        "sv": "Mjuk övergång mot din aeroba zon. Känn efter att ansträngningen är helt obesvärad"
+      }
+    },
+    {
+      "name": {
+        "en": "MAF Test Block 1: Steady aerobic base",
+        "sv": "MAF Test Block 1: Stabil aerob bas"
+      },
+      "duration_seconds": 600,
+      "target_speed": {
+        "en": "10.2 km/h · 1% incline",
+        "sv": "10,2 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Find a steady rhythm below your MAF cap (180 minus age). Pure aerobic flow, nasal breathing, low effort",
+        "sv": "Hitta jämn rytm under MAF-taket (180 minus ålder). Rent aerobt flyt, nasal andning och låg ansträngning"
+      }
+    },
+    {
+      "name": {
+        "en": "MAF Test Block 2: Aerobic control",
+        "sv": "MAF Test Block 2: Aerob kontroll"
+      },
+      "duration_seconds": 600,
+      "target_speed": {
+        "en": "10.7 km/h · 1% incline",
+        "sv": "10,7 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Modest pace lift. Watch heart rate closely so it never drifts above your MAF cap",
+        "sv": "Måttlig fartökning. Övervaka pulsen noga så den inte driver över ditt MAF-tak"
+      }
+    },
+    {
+      "name": {
+        "en": "MAF Test Block 3: Progressive finish",
+        "sv": "MAF Test Block 3: Progressiv finish"
+      },
+      "duration_seconds": 600,
+      "target_speed": {
+        "en": "11.2 km/h · 1% incline",
+        "sv": "11,2 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Final block near upper MAF limit. Maintain full aerobic control with no burn or heavy breathing",
+        "sv": "Sista blocket mot övre MAF-gränsen. Behåll full aerob kontroll utan mjölksyra eller flås"
+      }
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy jog",
+        "sv": "Nedvarvning: Lugn jogg"
+      },
+      "duration_seconds": 300,
+      "target_speed": {
+        "en": "9.0 km/h · 0.5% incline",
+        "sv": "9,0 km/h · 0,5% lutning"
+      },
+      "phase": "cooldown",
+      "notes": {
+        "en": "Ease off the pace and let your heart rate drop steadily",
+        "sv": "Släpp tempot och låt hjärtfrekvensen sjunka stadigt"
+      }
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy walk",
+        "sv": "Nedvarvning: Lugn gång"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "5.5 km/h · 0% incline",
+        "sv": "5,5 km/h · 0% lutning"
+      },
+      "phase": "cooldown",
+      "notes": {
+        "en": "Relaxed walk, shake out your legs and return to normal breathing",
+        "sv": "Avslappnad gång, skaka ur benen och återgå till normal andning"
+      }
+    }
+  ]
+}

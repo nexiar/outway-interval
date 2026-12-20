@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { Flame, Layers, List, RotateCcw, Sparkles, Timer, Trophy } from "lucide-react";
 
 import { formatClock, summarizeSchedule } from "../engine/timer";
+import { useI18n } from "../i18n";
 import type { ScheduleDetail } from "../types/schedule";
 import { PhaseBar } from "./PhaseBar";
 
@@ -39,7 +40,7 @@ const CONFETTI_PIECES: ConfettiPiece[] = Array.from({ length: 28 }, (_, i) => ({
   heightPx: i % 2 === 0 ? 16 : 11,
   delaySec: (i % 7) * 0.14,
   durationSec: 2.4 + (i % 5) * 0.32,
-  driftPx: ((i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 16)),
+  driftPx: (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 16),
   spinDeg: (i % 2 === 0 ? 1 : -1) * (360 + (i % 3) * 180),
 }));
 
@@ -48,6 +49,7 @@ export function WorkoutComplete({
   onRunAgain,
   onBackToList,
 }: WorkoutCompleteProps) {
+  const { t, text } = useI18n();
   const stats = summarizeSchedule(schedule);
   const phaseSlices = schedule.segments.map((seg) => ({
     phase: seg.phase,
@@ -94,27 +96,27 @@ export function WorkoutComplete({
 
           <span className="mt-3 sm:mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-200/35 bg-emerald-400/20 px-3 sm:px-4 py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-emerald-100">
             <Sparkles className="h-3 sm:h-3.5 w-3 sm:w-3.5" aria-hidden="true" />
-            Workout Complete
+            {t.complete.badge}
           </span>
 
           <h1 className="mt-2 sm:mt-3 text-2xl sm:text-4xl font-black tracking-tight text-white line-clamp-1">
-            You crushed it!
+            {t.complete.headline}
           </h1>
           <p className="mt-1 sm:mt-1.5 text-sm sm:text-base font-medium text-emerald-100/85 line-clamp-1">
-            {schedule.name}
+            {text(schedule.name)}
           </p>
         </div>
 
         {/* Summary Stats */}
         <section
-          aria-label="Workout summary"
+          aria-label={t.complete.summaryAria}
           className="rounded-2xl sm:rounded-3xl border border-white/15 bg-black/25 p-3 sm:p-4 backdrop-blur-sm shrink-0"
         >
           <div className="grid grid-cols-2 gap-2 sm:gap-3">
             <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-white/8 p-2.5 sm:p-3.5 text-left">
               <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-emerald-100/75">
                 <Timer className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-amber-300" aria-hidden="true" />
-                Total Time
+                {t.complete.totalTime}
               </p>
               <p className="mt-0.5 sm:mt-1 text-xl sm:text-2xl font-black tabular-nums text-white">
                 {formatClock(stats.totalDurationSeconds)}
@@ -124,7 +126,7 @@ export function WorkoutComplete({
             <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-white/8 p-2.5 sm:p-3.5 text-left">
               <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-emerald-100/75">
                 <Layers className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-sky-300" aria-hidden="true" />
-                Segments Done
+                {t.complete.segmentsDone}
               </p>
               <p className="mt-0.5 sm:mt-1 text-xl sm:text-2xl font-black tabular-nums text-white">
                 {stats.segmentCount}
@@ -136,7 +138,7 @@ export function WorkoutComplete({
                 <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-white/8 p-2.5 sm:p-3.5 text-left">
                   <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-emerald-100/75">
                     <Flame className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-rose-300" aria-hidden="true" />
-                    Work Blocks
+                    {t.complete.workBlocks}
                   </p>
                   <p className="mt-0.5 sm:mt-1 text-xl sm:text-2xl font-black tabular-nums text-white">
                     {stats.workSegmentCount}
@@ -146,7 +148,7 @@ export function WorkoutComplete({
                 <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-white/8 p-2.5 sm:p-3.5 text-left">
                   <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-emerald-100/75">
                     <Flame className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-orange-300" aria-hidden="true" />
-                    Hard Effort
+                    {t.complete.hardEffort}
                   </p>
                   <p className="mt-0.5 sm:mt-1 text-xl sm:text-2xl font-black tabular-nums text-white">
                     {formatClock(stats.workDurationSeconds)}
@@ -158,7 +160,7 @@ export function WorkoutComplete({
 
           <div className="mt-3 sm:mt-4 space-y-1 sm:space-y-1.5 text-left">
             <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-100/70">
-              Completed Profile
+              {t.complete.completedProfile}
             </p>
             <PhaseBar slices={phaseSlices} heightClass="h-2.5 sm:h-3" />
           </div>
@@ -172,7 +174,7 @@ export function WorkoutComplete({
             className="flex w-full items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-white px-5 py-3 sm:px-6 sm:py-4 text-sm sm:text-base font-extrabold text-slate-950 shadow-lg sm:shadow-xl shadow-black/25 transition active:scale-[0.98] hover:bg-emerald-50"
           >
             <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-            Run Again
+            {t.complete.runAgain}
           </button>
 
           <button
@@ -181,7 +183,7 @@ export function WorkoutComplete({
             className="flex w-full items-center justify-center gap-2 rounded-xl sm:rounded-2xl border border-white/25 bg-black/25 px-5 py-3 sm:px-6 sm:py-4 text-sm sm:text-base font-bold text-white transition active:scale-[0.98] hover:bg-black/35"
           >
             <List className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-            All Workouts
+            {t.complete.allWorkouts}
           </button>
         </div>
       </main>

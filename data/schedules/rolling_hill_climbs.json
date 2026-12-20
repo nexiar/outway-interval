@@ -1,0 +1,194 @@
+{
+  "id": "rolling_hill_climbs",
+  "name": {
+    "en": "Rolling Hill Climbs",
+    "sv": "Backintervaller"
+  },
+  "description": {
+    "en": "38 min treadmill hill workout with 5 progressive incline climbs (3% → 7% → fast 3.5% finish) and flat active recovery.",
+    "sv": "38 min backpass på löpband med 5 progressiva stigningar (3% → 7% → snabb 3,5% avslutning) och platt aktiv vila."
+  },
+  "difficulty": 7,
+  "segments": [
+    {
+      "name": {
+        "en": "Warmup: Brisk walk",
+        "sv": "Uppvärmning: Rask gång"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "warmup"
+    },
+    {
+      "name": {
+        "en": "Warmup: Easy jog",
+        "sv": "Uppvärmning: Lugn jogg"
+      },
+      "duration_seconds": 480,
+      "target_speed": {
+        "en": "10.4 km/h · 1% incline",
+        "sv": "10,4 km/h · 1% lutning"
+      },
+      "phase": "warmup"
+    },
+    {
+      "name": {
+        "en": "Hill 1: Gentle climb",
+        "sv": "Backe 1: Flack stigning"
+      },
+      "duration_seconds": 150,
+      "target_speed": {
+        "en": "11.8 km/h · 3% incline",
+        "sv": "11,8 km/h · 3% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Smooth start into the climb — find your rhythm",
+        "sv": "Mjuk start i backen — hitta rytmen"
+      }
+    },
+    {
+      "name": {
+        "en": "Active recovery (flat)",
+        "sv": "Aktiv vila (platt)"
+      },
+      "duration_seconds": 90,
+      "target_speed": {
+        "en": "6.0 or 9.0 km/h · 1% incline",
+        "sv": "6,0 eller 9,0 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Drop the incline right away and shake out your legs",
+        "sv": "Sänk lutningen direkt, skaka loss benen"
+      }
+    },
+    {
+      "name": {
+        "en": "Hill 2: Mid climb",
+        "sv": "Backe 2: Mellanbacke"
+      },
+      "duration_seconds": 120,
+      "target_speed": {
+        "en": "11.5 km/h · 4.5% incline",
+        "sv": "11,5 km/h · 4,5% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Short strides and active arm drive",
+        "sv": "Korta steg och aktiv armpendling"
+      }
+    },
+    {
+      "name": {
+        "en": "Active recovery (flat)",
+        "sv": "Aktiv vila (platt)"
+      },
+      "duration_seconds": 90,
+      "target_speed": {
+        "en": "6.0 or 9.0 km/h · 1% incline",
+        "sv": "6,0 eller 9,0 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Hill 3: Steep climb",
+        "sv": "Backe 3: Brant stigning"
+      },
+      "duration_seconds": 120,
+      "target_speed": {
+        "en": "11.0 km/h · 6% incline",
+        "sv": "11,0 km/h · 6% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Keep eyes forward and cadence quick",
+        "sv": "Håll blicken framåt och hög kadens"
+      }
+    },
+    {
+      "name": {
+        "en": "Active recovery (flat)",
+        "sv": "Aktiv vila (platt)"
+      },
+      "duration_seconds": 120,
+      "target_speed": {
+        "en": "6.0 or 9.0 km/h · 1% incline",
+        "sv": "6,0 eller 9,0 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Hill 4: Summit push",
+        "sv": "Backe 4: Toppbacke"
+      },
+      "duration_seconds": 90,
+      "target_speed": {
+        "en": "10.5 km/h · 7% incline",
+        "sv": "10,5 km/h · 7% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Steepest block — drive strong with your arms",
+        "sv": "Brantaste blocket — jobba starkt med armarna"
+      }
+    },
+    {
+      "name": {
+        "en": "Active recovery (flat)",
+        "sv": "Aktiv vila (platt)"
+      },
+      "duration_seconds": 120,
+      "target_speed": {
+        "en": "6.0 or 9.0 km/h · 1% incline",
+        "sv": "6,0 eller 9,0 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Hill 5: Fast climb (finish)",
+        "sv": "Backe 5: Fartbacke (finish)"
+      },
+      "duration_seconds": 120,
+      "target_speed": {
+        "en": "12.2 km/h · 3.5% incline",
+        "sv": "12,2 km/h · 3,5% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Open up the stride on the final climb!",
+        "sv": "Släpp loss farten i sista stigningen!"
+      }
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy jog",
+        "sv": "Nedvarvning: Lugn jogg"
+      },
+      "duration_seconds": 360,
+      "target_speed": {
+        "en": "9.8 km/h · 0.5% incline",
+        "sv": "9,8 km/h · 0,5% lutning"
+      },
+      "phase": "cooldown"
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy walk",
+        "sv": "Nedvarvning: Lugn gång"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "6.0 km/h · 0% incline",
+        "sv": "6,0 km/h · 0% lutning"
+      },
+      "phase": "cooldown"
+    }
+  ]
+}

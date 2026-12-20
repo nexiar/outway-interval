@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -6,23 +6,43 @@ Phase = Literal["warmup", "work", "recovery", "cooldown"]
 
 SCHEDULE_ID_PATTERN = r"^[a-zA-Z0-9_-]+$"
 
+NonEmptyStr = Annotated[str, Field(min_length=1)]
+
+
+class LocalizedText(BaseModel):
+    """Required text localized into both English and Swedish."""
+
+    en: NonEmptyStr
+    sv: NonEmptyStr
+
+
+class OptionalLocalizedText(BaseModel):
+    """Optional text localized into both English and Swedish."""
+
+    en: str = ""
+    sv: str = ""
+
+
+LocalizedString = NonEmptyStr | LocalizedText
+LocalizedDescription = str | OptionalLocalizedText
+
 
 class SegmentInput(BaseModel):
     """Raw segment as stored in a flat JSON workout file."""
 
-    name: str = Field(min_length=1)
+    name: LocalizedString
     duration_seconds: int = Field(gt=0)
-    target_speed: str = Field(min_length=1)
+    target_speed: LocalizedString
     phase: Phase
-    notes: str | None = None
+    notes: LocalizedDescription | None = None
 
 
 class ScheduleFile(BaseModel):
     """Schema validating a single workout JSON file on disk."""
 
     id: str = Field(pattern=SCHEDULE_ID_PATTERN)
-    name: str = Field(min_length=1)
-    description: str = ""
+    name: LocalizedString
+    description: LocalizedDescription = ""
     difficulty: int | None = Field(default=None, ge=1, le=10)
     segments: list[SegmentInput] = Field(min_length=1)
 
@@ -46,8 +66,8 @@ class ScheduleSummary(BaseModel):
     """Lightweight workout card payload returned by GET /api/v1/schedules."""
 
     id: str
-    name: str
-    description: str
+    name: LocalizedString
+    description: LocalizedDescription
     difficulty: int | None = None
     total_duration_seconds: int
     segment_count: int
@@ -58,8 +78,8 @@ class ScheduleDetail(BaseModel):
     """Full workout payload returned by GET /api/v1/schedules/{schedule_id}."""
 
     id: str
-    name: str
-    description: str
+    name: LocalizedString
+    description: LocalizedDescription
     difficulty: int | None = None
     total_duration_seconds: int
     segment_count: int

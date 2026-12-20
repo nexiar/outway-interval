@@ -4,6 +4,7 @@ import { FastForward, Gauge, Volume2, VolumeX, X } from "lucide-react";
 import { formatPaceFromTargetSpeed } from "../engine/pace";
 import { formatClock, formatRemainingMs } from "../engine/timer";
 import { useIntervalTimer } from "../hooks/useIntervalTimer";
+import { useI18n } from "../i18n";
 import { PHASE_THEMES } from "../theme/phases";
 import type { ScheduleDetail } from "../types/schedule";
 import { TimeScrubber } from "./TimeScrubber";
@@ -24,6 +25,7 @@ export function ActiveTimer({
   onTogglePace,
   onExit,
 }: ActiveTimerProps) {
+  const { t, text } = useI18n();
   const {
     snapshot,
     isMuted,
@@ -72,17 +74,20 @@ export function ActiveTimer({
   const isReadyCountdown = snapshot.status === "ready_countdown";
   const isPaused = snapshot.status === "paused";
   const phaseTheme = PHASE_THEMES[snapshot.currentSegment.phase];
+  const phaseLabel = t.phases[snapshot.currentSegment.phase];
   const bgGradient = isReadyCountdown
     ? "from-slate-800 via-indigo-950 to-slate-950"
     : phaseTheme.screenBg;
 
+  const currentSegName = text(snapshot.currentSegment.name);
+  const currentSegSpeed = text(snapshot.currentSegment.target_speed);
+  const currentSegNotes = text(snapshot.currentSegment.notes);
+
   const totalProgressRatio = Math.min(1, Math.max(0, snapshot.totalProgress));
   const totalProgressPct = Math.round(totalProgressRatio * 100);
   const showSpotlight = snapshot.isPreTransitionWarning && !isScrubbingSegment;
-  const currentPace = showPace
-    ? formatPaceFromTargetSpeed(snapshot.currentSegment.target_speed)
-    : null;
-  const isLongSpeedLabel = snapshot.currentSegment.target_speed.length > 14;
+  const currentPace = showPace ? formatPaceFromTargetSpeed(currentSegSpeed) : null;
+  const isLongSpeedLabel = currentSegSpeed.length > 14;
   const segmentTickPercents = schedule.segments
     .slice(1)
     .map((seg) => (seg.start_seconds / schedule.total_duration_seconds) * 100);
@@ -104,7 +109,7 @@ export function ActiveTimer({
             <button
               type="button"
               onClick={handleExitClick}
-              aria-label="Exit workout"
+              aria-label={t.timer.exitAria}
               className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/20 text-white transition active:scale-95 hover:bg-black/35"
             >
               <X className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
@@ -112,7 +117,7 @@ export function ActiveTimer({
 
             <div className="min-w-0 text-center">
               <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white/85">
-                Segment {snapshot.currentSegmentIndex + 1} / {schedule.segment_count}
+                {t.timer.segmentCounter(snapshot.currentSegmentIndex + 1, schedule.segment_count)}
               </p>
               <p className="text-[11px] sm:text-xs font-semibold tabular-nums text-white/80">
                 {formatClock(Math.floor(snapshot.totalElapsedMs / 1000))} /{" "}
@@ -124,7 +129,7 @@ export function ActiveTimer({
               <button
                 type="button"
                 onClick={onTogglePace}
-                aria-label={showPace ? "Hide min/km pace" : "Show min/km pace"}
+                aria-label={showPace ? t.timer.hidePaceAria : t.timer.showPaceAria}
                 aria-pressed={showPace}
                 className={`flex h-9 sm:h-11 items-center justify-center rounded-xl border px-2 sm:px-2.5 text-[11px] sm:text-xs font-extrabold tracking-tight transition active:scale-95 ${
                   showPace
@@ -138,7 +143,7 @@ export function ActiveTimer({
               <button
                 type="button"
                 onClick={toggleMute}
-                aria-label={isMuted ? "Unmute audio cues" : "Mute audio cues"}
+                aria-label={isMuted ? t.timer.unmuteAria : t.timer.muteAria}
                 aria-pressed={isMuted}
                 className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-white/20 bg-black/20 text-white transition active:scale-95 hover:bg-black/35"
               >
@@ -152,8 +157,12 @@ export function ActiveTimer({
           </div>
 
           <TimeScrubber
-            label="Workout timeline"
-            valueText={`${formatClock(Math.floor(snapshot.totalElapsedMs / 1000))} of ${formatClock(schedule.total_duration_seconds)} (${totalProgressPct}%)`}
+            label={t.timer.workoutTimelineLabel}
+            valueText={t.timer.workoutTimelineValue(
+              formatClock(Math.floor(snapshot.totalElapsedMs / 1000)),
+              formatClock(schedule.total_duration_seconds),
+              totalProgressPct,
+            )}
             valueMs={snapshot.totalElapsedMs}
             maxMs={snapshot.totalDurationMs}
             tickPercents={segmentTickPercents}
@@ -167,7 +176,7 @@ export function ActiveTimer({
         {isReadyCountdown ? (
           <main className="flex flex-1 flex-col items-center justify-center gap-3 sm:gap-6 py-2 text-center min-h-0 overflow-hidden">
             <span className="rounded-full border border-indigo-300/40 bg-indigo-400/20 px-3 sm:px-4 py-1 text-[11px] sm:text-xs font-bold uppercase tracking-widest text-indigo-100 shrink-0">
-              Get Ready
+              {t.timer.getReady}
             </span>
 
             <div
@@ -179,14 +188,14 @@ export function ActiveTimer({
 
             <div className="w-full rounded-2xl border border-white/15 bg-black/25 px-4 py-3 sm:px-5 sm:py-4 shrink-0">
               <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white/70">
-                Starting With
+                {t.timer.startingWith}
               </p>
               <h1 className="mt-0.5 sm:mt-1 text-base sm:text-xl font-bold text-white line-clamp-1">
-                {snapshot.currentSegment.name}
+                {currentSegName}
               </h1>
               <p className="mt-1.5 sm:mt-2 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-xl bg-white/15 px-3 py-1.5 sm:px-4 sm:py-2 text-xl sm:text-2xl font-black text-white">
                 <Gauge className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" aria-hidden="true" />
-                <span>{snapshot.currentSegment.target_speed}</span>
+                <span>{currentSegSpeed}</span>
               </p>
               {currentPace && (
                 <p className="mt-1 text-xs sm:text-sm font-semibold tabular-nums text-white/80">
@@ -201,7 +210,7 @@ export function ActiveTimer({
               className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-white transition active:scale-95 hover:bg-white/20 shrink-0 mt-1 sm:mt-0"
             >
               <FastForward className="h-4 w-4" aria-hidden="true" />
-              Skip Countdown
+              {t.timer.skipCountdown}
             </button>
           </main>
         ) : (
@@ -220,22 +229,24 @@ export function ActiveTimer({
                   <span
                     className={`rounded-full border px-3 py-0.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-widest ${phaseTheme.badgeBg}`}
                   >
-                    {phaseTheme.label}
+                    {phaseLabel}
                   </span>
                   {isPaused && (
                     <span className="rounded-full border border-white/40 bg-white/20 px-3 py-0.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-white">
-                      Paused
+                      {t.timer.paused}
                     </span>
                   )}
                 </div>
 
                 <h1 className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-extrabold leading-tight text-white max-w-full">
-                  {snapshot.currentSegment.name}
+                  {currentSegName}
                 </h1>
 
                 <div
                   className="mt-1 text-[clamp(5.25rem,25vw,7.5rem)] leading-[0.95] font-black tabular-nums tracking-tighter text-white drop-shadow-md shrink-0"
-                  aria-label={`Time remaining ${formatRemainingMs(snapshot.segmentRemainingMs)}`}
+                  aria-label={t.timer.timeRemainingAria(
+                    formatRemainingMs(snapshot.segmentRemainingMs),
+                  )}
                 >
                   {formatRemainingMs(snapshot.segmentRemainingMs)}
                 </div>
@@ -255,7 +266,7 @@ export function ActiveTimer({
                           : "text-[clamp(2.35rem,10.5vw,3.35rem)]"
                       }`}
                     >
-                      {snapshot.currentSegment.target_speed}
+                      {currentSegSpeed}
                     </span>
                   </div>
                   {currentPace && (
@@ -265,9 +276,9 @@ export function ActiveTimer({
                   )}
                 </div>
 
-                {snapshot.currentSegment.notes && (
+                {currentSegNotes && (
                   <p className="mt-2 text-xs sm:text-sm font-medium text-white/85 line-clamp-2 sm:line-clamp-none max-w-full">
-                    {snapshot.currentSegment.notes}
+                    {currentSegNotes}
                   </p>
                 )}
               </div>
@@ -275,8 +286,11 @@ export function ActiveTimer({
               {/* Draggable current segment scrubber */}
               <div className="w-full space-y-0.5 px-1 shrink-0">
                 <TimeScrubber
-                  label="Current segment timeline"
-                  valueText={`${formatClock(Math.floor(snapshot.segmentElapsedMs / 1000))} of ${formatClock(snapshot.currentSegment.duration_seconds)}`}
+                  label={t.timer.segmentTimelineLabel}
+                  valueText={t.timer.segmentTimelineValue(
+                    formatClock(Math.floor(snapshot.segmentElapsedMs / 1000)),
+                    formatClock(snapshot.currentSegment.duration_seconds),
+                  )}
                   valueMs={snapshot.segmentElapsedMs}
                   maxMs={snapshot.currentSegment.duration_seconds * 1000}
                   trackHeightClass="h-2.5 sm:h-3"
@@ -332,24 +346,22 @@ export function ActiveTimer({
         className="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-3xl border border-slate-700 bg-slate-900 p-6 text-slate-50 shadow-2xl"
       >
         <h1 id={exitDialogTitleId} className="text-xl font-bold text-white">
-          End workout?
+          {t.exitDialog.title}
         </h1>
-        <p className="mt-2 text-sm text-slate-300">
-          Your current timer progress will be lost if you leave now.
-        </p>
+        <p className="mt-2 text-sm text-slate-300">{t.exitDialog.body}</p>
         <form method="dialog" className="mt-6 flex flex-col gap-2.5 sm:flex-row-reverse">
           <button
             value="cancel"
             autoFocus
             className="flex-1 rounded-xl bg-slate-100 px-4 py-3 text-sm font-bold text-slate-950 transition active:scale-95 hover:bg-white"
           >
-            Keep Running
+            {t.exitDialog.keepRunning}
           </button>
           <button
             value="exit"
             className="flex-1 rounded-xl border border-rose-500/40 bg-rose-600/20 px-4 py-3 text-sm font-bold text-rose-200 transition active:scale-95 hover:bg-rose-600/35"
           >
-            End Workout
+            {t.exitDialog.endWorkout}
           </button>
         </form>
       </dialog>

@@ -44,7 +44,7 @@ make typecheck          # TypeScript strict check
 
 ## Adding or Editing Workouts
 
-Each workout lives in its own JSON file under `data/schedules/` (see [data/schedules/interval1.json](./data/schedules/interval1.json)). That directory is mounted read-only into the backend container, so edits or new `*.json` files show up immediately when you tap **Refresh** in the app — no rebuild or restart needed.
+Each workout lives in its own JSON file under `data/schedules/` (see [data/schedules/fast_finish_ladder.json](./data/schedules/fast_finish_ladder.json)). That directory is mounted read-only into the backend container, so edits or new `*.json` files show up immediately when you tap **Refresh** in the app — no rebuild or restart needed.
 
 Each segment takes:
 - `name` — display title (e.g. `"Fartblock 1"`)

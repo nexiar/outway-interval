@@ -1,3 +1,5 @@
+import type { LocalizedText } from "../i18n/en";
+
 export type Phase = "warmup" | "work" | "recovery" | "cooldown";
 
 export interface PhaseSlice {
@@ -7,8 +9,8 @@ export interface PhaseSlice {
 
 export interface ScheduleSummary {
   id: string;
-  name: string;
-  description: string;
+  name: LocalizedText;
+  description: LocalizedText;
   difficulty?: number | null;
   total_duration_seconds: number;
   segment_count: number;
@@ -17,19 +19,19 @@ export interface ScheduleSummary {
 
 export interface SegmentDetail {
   index: number;
-  name: string;
+  name: LocalizedText;
   duration_seconds: number;
-  target_speed: string;
+  target_speed: LocalizedText;
   phase: Phase;
-  notes?: string | null;
+  notes?: LocalizedText | null;
   start_seconds: number;
   end_seconds: number;
 }
 
 export interface ScheduleDetail {
   id: string;
-  name: string;
-  description: string;
+  name: LocalizedText;
+  description: LocalizedText;
   difficulty?: number | null;
   total_duration_seconds: number;
   segment_count: number;

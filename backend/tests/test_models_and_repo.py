@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from app.export_static import export_static_schedules, main as export_static_main
 from app.main import create_app
 from app.models import (
+    LocalizedText,
     ScheduleFile,
     SegmentInput,
     build_schedule_detail,
@@ -67,6 +68,43 @@ class TestScheduleModels:
         with pytest.raises(ValidationError):
             ScheduleFile.model_validate(
                 {"id": "empty_name", "name": "", "segments": [_valid_segment()]}
+            )
+
+    def test_accepts_and_validates_localized_text(self) -> None:
+        schedule = ScheduleFile.model_validate(
+            {
+                "id": "bilingual",
+                "name": {"en": "Hill Run", "sv": "Backpass"},
+                "description": {"en": "Short hills", "sv": "Korta backar"},
+                "segments": [
+                    _valid_segment(
+                        name={"en": "Hill 1", "sv": "Backe 1"},
+                        target_speed={"en": "11.0 km/h", "sv": "11,0 km/h"},
+                        notes={"en": "Tall posture", "sv": "Rak hållning"},
+                    )
+                ],
+            }
+        )
+        assert isinstance(schedule.name, LocalizedText)
+        assert schedule.name.en == "Hill Run"
+        assert schedule.name.sv == "Backpass"
+
+        # Empty or missing translation in LocalizedText must fail validation
+        with pytest.raises(ValidationError):
+            ScheduleFile.model_validate(
+                {
+                    "id": "bad_i18n",
+                    "name": {"en": "Only English", "sv": ""},
+                    "segments": [_valid_segment()],
+                }
+            )
+        with pytest.raises(ValidationError):
+            ScheduleFile.model_validate(
+                {
+                    "id": "missing_sv",
+                    "name": {"en": "Missing Swedish"},
+                    "segments": [_valid_segment()],
+                }
             )
 
     @pytest.mark.parametrize("bad_difficulty", [0, -1, 11])

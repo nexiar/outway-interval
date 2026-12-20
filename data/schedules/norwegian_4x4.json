@@ -1,0 +1,206 @@
+{
+  "id": "norwegian_4x4",
+  "name": {
+    "en": "Norwegian 4×4",
+    "sv": "Norska 4×4"
+  },
+  "description": {
+    "en": "45 min classic VO2max workout: 12 min progressive warmup, 4 × 4 min hard intervals at 14.0 km/h (1% incline) with 3 min active recovery jogs (9.2 km/h), and 8 min cooldown.",
+    "sv": "45 min klassiskt VO2max-pass: 12 min progressiv uppvärmning, 4 × 4 min hårda intervaller i 14,0 km/h (1% lutning) med 3 min aktiv joggvila (9,2 km/h) och 8 min nedvarvning."
+  },
+  "difficulty": 9,
+  "segments": [
+    {
+      "name": {
+        "en": "Warmup: Brisk walk",
+        "sv": "Uppvärmning: Rask gång"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Easy start — wake up your legs and find tall posture",
+        "sv": "Lugn start — väck benen och hitta bra hållning"
+      }
+    },
+    {
+      "name": {
+        "en": "Warmup: Easy jog",
+        "sv": "Uppvärmning: Lugn jogg"
+      },
+      "duration_seconds": 300,
+      "target_speed": {
+        "en": "10.0 km/h · 1% incline",
+        "sv": "10,0 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Relaxed stride and steady breathing",
+        "sv": "Avslappnat steg och jämn andning"
+      }
+    },
+    {
+      "name": {
+        "en": "Warmup: Pace build",
+        "sv": "Uppvärmning: Fartökning"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "11.5 km/h · 1% incline",
+        "sv": "11,5 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Lift heart rate (~75–78%) so you reach target zone quickly in interval 1",
+        "sv": "Väck pulsen (~75–78 %) så du snabbt når rätt zon i första intervallen"
+      }
+    },
+    {
+      "name": {
+        "en": "Interval 1 of 4",
+        "sv": "Intervall 1 av 4"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "14.0 km/h · 1% incline",
+        "sv": "14,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Steady strong pace (settle into 85–95% HRmax after ~1.5–2 min)",
+        "sv": "Jämn stark fart (sikta in i 85–95 % av maxpuls efter ca 1,5–2 min)"
+      }
+    },
+    {
+      "name": {
+        "en": "Active recovery: Easy jog",
+        "sv": "Aktiv vila: Lugn jogg"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "9.2 km/h · 1% incline",
+        "sv": "9,2 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Keep jogging (~70–75% HRmax) to flush out the legs",
+        "sv": "Håll igång joggen (~70–75 % av maxpuls) för att skölja ur benen"
+      }
+    },
+    {
+      "name": {
+        "en": "Interval 2 of 4",
+        "sv": "Intervall 2 av 4"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "14.0 km/h · 1% incline",
+        "sv": "14,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Same pace — heart rate naturally climbs right into the sweet spot (88–92%)",
+        "sv": "Samma fart — nu kliver pulsen naturligt upp mitt i sweet spot (88–92 %)"
+      }
+    },
+    {
+      "name": {
+        "en": "Active recovery: Easy jog",
+        "sv": "Aktiv vila: Lugn jogg"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "9.2 km/h · 1% incline",
+        "sv": "9,2 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Drop your shoulders and let heart rate settle before interval 3",
+        "sv": "Slappna av i axlarna och låt pulsen sjunka inför tredje intervallen"
+      }
+    },
+    {
+      "name": {
+        "en": "Interval 3 of 4",
+        "sv": "Intervall 3 av 4"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "14.0 km/h · 1% incline",
+        "sv": "14,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Key interval — hold tall posture and drive actively with your arms",
+        "sv": "Nyckelintervallen — håll hållningen och jobba aktivt med armarna"
+      }
+    },
+    {
+      "name": {
+        "en": "Active recovery: Easy jog",
+        "sv": "Aktiv vila: Lugn jogg"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "9.2 km/h · 1% incline",
+        "sv": "9,2 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Final recovery — calm your breathing and gear up for the finish",
+        "sv": "Sista vilan — lugna andningen och ladda för finalen"
+      }
+    },
+    {
+      "name": {
+        "en": "Interval 4 of 4",
+        "sv": "Intervall 4 av 4"
+      },
+      "duration_seconds": 240,
+      "target_speed": {
+        "en": "14.0 km/h · 1% incline",
+        "sv": "14,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Final four minutes — hold pace all the way without redlining past 95%",
+        "sv": "Sista fyra minuterna — håll farten hela vägen utan att passera 95 %"
+      }
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy jog",
+        "sv": "Nedvarvning: Lugn jogg"
+      },
+      "duration_seconds": 300,
+      "target_speed": {
+        "en": "9.2 km/h · 1% incline",
+        "sv": "9,2 km/h · 1% lutning"
+      },
+      "phase": "cooldown",
+      "notes": {
+        "en": "Great work! Drop the pace and let heart rate come down smoothly",
+        "sv": "Snyggt jobbat! Släpp tempot och låt pulsen sjunka kontrollerat"
+      }
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy walk",
+        "sv": "Nedvarvning: Lugn gång"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "5.8 km/h · 1% incline",
+        "sv": "5,8 km/h · 1% lutning"
+      },
+      "phase": "cooldown",
+      "notes": {
+        "en": "Relaxed walk and calm breathing",
+        "sv": "Avslappnad gång och lugn andning"
+      }
+    }
+  ]
+}
