@@ -1,0 +1,354 @@
+{
+  "id": "almenas_intervals",
+  "name": {
+    "en": "Almenäs Intervals 10×1",
+    "sv": "Almenäsintervaller 10×1"
+  },
+  "description": {
+    "en": "35 min classic Swedish speed workout: 10 min easy warmup, 10 × 1 min all-out intervals (15.0 km/h at 1% incline) with 1 min standing or walking rest, and 5 min cooldown.",
+    "sv": "35 min klassiskt fartpass: 10 min uppvärmning, 10 × 1 min fullt ös (15,0 km/h · 1% lutning) med 1 min stå- eller gåvila och 5 min nedvarvning."
+  },
+  "difficulty": 8,
+  "segments": [
+    {
+      "name": {
+        "en": "Warmup: Brisk walk",
+        "sv": "Uppvärmning: Rask gång"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "6.0 km/h · 1% incline",
+        "sv": "6,0 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Wake up the legs before the jog",
+        "sv": "Väck benen innan joggen"
+      }
+    },
+    {
+      "name": {
+        "en": "Warmup: Easy jog",
+        "sv": "Uppvärmning: Lagom jogg"
+      },
+      "duration_seconds": 420,
+      "target_speed": {
+        "en": "10.0 km/h · 1% incline",
+        "sv": "10,0 km/h · 1% lutning"
+      },
+      "phase": "warmup",
+      "notes": {
+        "en": "Relaxed pace — get thoroughly warm for fast 1-minute efforts",
+        "sv": "Lagom joggtempo — bli ordentligt varm inför de snabba minuterna"
+      }
+    },
+    {
+      "name": {
+        "en": "Interval 1 of 10",
+        "sv": "Intervall 1 av 10"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "15.0 km/h · 1% incline",
+        "sv": "15,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Fast and sharp — find a hard pace you can repeat 10 times",
+        "sv": "Fullt ös — hitta en riktigt stark fart du orkar upprepa 10 gånger"
+      }
+    },
+    {
+      "name": {
+        "en": "Rest (stand or walk)",
+        "sv": "Vila (stå eller gå)"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "Stand or 5.5 km/h · 1% incline",
+        "sv": "Stå eller 5,5 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Catch your breath — standing rest is encouraged at full speed",
+        "sv": "Hämta andan — kör du riktigt fort behövs ståvila!"
+      }
+    },
+    {
+      "name": {
+        "en": "Interval 2 of 10",
+        "sv": "Intervall 2 av 10"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "15.0 km/h · 1% incline",
+        "sv": "15,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Quick cadence and tall posture",
+        "sv": "Hög kadens och stolt hållning"
+      }
+    },
+    {
+      "name": {
+        "en": "Rest (stand or walk)",
+        "sv": "Vila (stå eller gå)"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "Stand or 5.5 km/h · 1% incline",
+        "sv": "Stå eller 5,5 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Interval 3 of 10",
+        "sv": "Intervall 3 av 10"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "15.0 km/h · 1% incline",
+        "sv": "15,0 km/h · 1% lutning"
+      },
+      "phase": "work"
+    },
+    {
+      "name": {
+        "en": "Rest (stand or walk)",
+        "sv": "Vila (stå eller gå)"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "Stand or 5.5 km/h · 1% incline",
+        "sv": "Stå eller 5,5 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Interval 4 of 10",
+        "sv": "Intervall 4 av 10"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "15.0 km/h · 1% incline",
+        "sv": "15,0 km/h · 1% lutning"
+      },
+      "phase": "work"
+    },
+    {
+      "name": {
+        "en": "Rest (stand or walk)",
+        "sv": "Vila (stå eller gå)"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "Stand or 5.5 km/h · 1% incline",
+        "sv": "Stå eller 5,5 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Interval 5 of 10",
+        "sv": "Intervall 5 av 10"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "15.0 km/h · 1% incline",
+        "sv": "15,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Halfway mark — stay relaxed through the shoulders",
+        "sv": "Halvvägs — slappna av i axlarna och driv med armarna"
+      }
+    },
+    {
+      "name": {
+        "en": "Rest (stand or walk)",
+        "sv": "Vila (stå eller gå)"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "Stand or 5.5 km/h · 1% incline",
+        "sv": "Stå eller 5,5 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Interval 6 of 10",
+        "sv": "Intervall 6 av 10"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "15.0 km/h · 1% incline",
+        "sv": "15,0 km/h · 1% lutning"
+      },
+      "phase": "work"
+    },
+    {
+      "name": {
+        "en": "Rest (stand or walk)",
+        "sv": "Vila (stå eller gå)"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "Stand or 5.5 km/h · 1% incline",
+        "sv": "Stå eller 5,5 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Interval 7 of 10",
+        "sv": "Intervall 7 av 10"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "15.0 km/h · 1% incline",
+        "sv": "15,0 km/h · 1% lutning"
+      },
+      "phase": "work"
+    },
+    {
+      "name": {
+        "en": "Rest (stand or walk)",
+        "sv": "Vila (stå eller gå)"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "Stand or 5.5 km/h · 1% incline",
+        "sv": "Stå eller 5,5 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Interval 8 of 10",
+        "sv": "Intervall 8 av 10"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "15.0 km/h · 1% incline",
+        "sv": "15,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Only three left — keep driving hard!",
+        "sv": "Bara tre kvar — håll i farten!"
+      }
+    },
+    {
+      "name": {
+        "en": "Rest (stand or walk)",
+        "sv": "Vila (stå eller gå)"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "Stand or 5.5 km/h · 1% incline",
+        "sv": "Stå eller 5,5 km/h · 1% lutning"
+      },
+      "phase": "recovery"
+    },
+    {
+      "name": {
+        "en": "Interval 9 of 10",
+        "sv": "Intervall 9 av 10"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "15.0 km/h · 1% incline",
+        "sv": "15,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Penultimate push — stay strong to the beep",
+        "sv": "Näst sista — håll hela vägen till pipet"
+      }
+    },
+    {
+      "name": {
+        "en": "Rest (stand or walk)",
+        "sv": "Vila (stå eller gå)"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "Stand or 5.5 km/h · 1% incline",
+        "sv": "Stå eller 5,5 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "One minute left — gear up for the final sprint!",
+        "sv": "En enda minut kvar — ladda för finalen!"
+      }
+    },
+    {
+      "name": {
+        "en": "Interval 10 of 10",
+        "sv": "Intervall 10 av 10"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "15.0 km/h · 1% incline",
+        "sv": "15,0 km/h · 1% lutning"
+      },
+      "phase": "work",
+      "notes": {
+        "en": "Last one — bump to 15.5 km/h if you have anything left!",
+        "sv": "Sista minuten — öka gärna till 15,5 km/h om du har krut kvar!"
+      }
+    },
+    {
+      "name": {
+        "en": "Rest (stand or walk)",
+        "sv": "Vila (stå eller gå)"
+      },
+      "duration_seconds": 60,
+      "target_speed": {
+        "en": "Stand or 5.5 km/h · 1% incline",
+        "sv": "Stå eller 5,5 km/h · 1% lutning"
+      },
+      "phase": "recovery",
+      "notes": {
+        "en": "Done with all 10! Catch your breath before the cooldown",
+        "sv": "Alla 10 klara! Samla andan inför nedjoggen"
+      }
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy jog",
+        "sv": "Nedvarvning: Lugn nedjogg"
+      },
+      "duration_seconds": 180,
+      "target_speed": {
+        "en": "9.5 km/h · 1% incline",
+        "sv": "9,5 km/h · 1% lutning"
+      },
+      "phase": "cooldown",
+      "notes": {
+        "en": "Flush out the legs at an easy, relaxed pace",
+        "sv": "Skölj ur benen i lugnt, avslappnat tempo"
+      }
+    },
+    {
+      "name": {
+        "en": "Cooldown: Easy walk",
+        "sv": "Nedvarvning: Lugn gång"
+      },
+      "duration_seconds": 120,
+      "target_speed": {
+        "en": "5.8 km/h · 1% incline",
+        "sv": "5,8 km/h · 1% lutning"
+      },
+      "phase": "cooldown",
+      "notes": {
+        "en": "Calm breathing and let heart rate settle",
+        "sv": "Lugn andning och låt pulsen sjunka"
+      }
+    }
+  ]
+}

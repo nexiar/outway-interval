@@ -304,10 +304,11 @@ class TestSeedNorwegian4x4:
 class TestStaticExport:
     def test_exports_summaries_and_details_matching_api(self, tmp_path: Path) -> None:
         count = export_static_schedules(DEFAULT_SCHEDULES_DIR, tmp_path)
-        assert count >= 5
+        assert count >= 6
 
         summaries = json.loads((tmp_path / "schedules.json").read_text(encoding="utf-8"))
         ids = {item["id"] for item in summaries}
+        assert "almenas_intervals" in ids
         assert "fast_finish_ladder" in ids
         assert "rolling_hill_climbs" in ids
         assert "maf_aerobic_test" in ids
@@ -361,6 +362,28 @@ class TestSeedHills:
             assert isinstance(seg.target_speed, LocalizedText)
             assert seg.target_speed.sv == speed
             assert seg.target_speed.en
+
+
+@pytest.mark.unit
+class TestSeedAlmenasIntervals:
+    """Verify data/schedules/almenas_intervals.json loads with expected 35-min 10x1 structure."""
+
+    def test_almenas_intervals_loads_with_expected_segments_and_timestamps(self) -> None:
+        repo = JsonFileScheduleRepository(DEFAULT_SCHEDULES_DIR)
+        schedule = repo.get_schedule("almenas_intervals")
+
+        assert schedule is not None
+        assert schedule.id == "almenas_intervals"
+        assert schedule.difficulty == 8
+        assert schedule.segment_count == 24
+        assert schedule.total_duration_seconds == 35 * 60  # 2100 seconds = 35:00
+
+        work_segments = [s for s in schedule.segments if s.phase == "work"]
+        recovery_segments = [s for s in schedule.segments if s.phase == "recovery"]
+        assert len(work_segments) == 10
+        assert len(recovery_segments) == 10
+        assert all(s.duration_seconds == 60 for s in work_segments)
+        assert all(s.duration_seconds == 60 for s in recovery_segments)
 
 
 @pytest.mark.unit
