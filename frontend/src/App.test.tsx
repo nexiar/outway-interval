@@ -106,9 +106,9 @@ describe("App end-to-end workout flow", () => {
     render(<App />);
 
     // 1. Select workout from list (difficulty badge is visible on home list)
-    const workoutBtn = await screen.findByRole("button", { name: /Fast Finish Ladder/i });
+    const workoutHeading = await screen.findByRole("heading", { name: "Fast Finish Ladder" });
     expect(screen.getByLabelText("Difficulty 6 out of 10")).toHaveTextContent(/^6$/);
-    fireEvent.click(workoutBtn);
+    fireEvent.click(workoutHeading);
 
     // 2. Preview screen renders segments, difficulty badge, notes, and pace toggle
     expect(await screen.findByText("Warmup Walk")).toBeInTheDocument();
@@ -124,14 +124,14 @@ describe("App end-to-end workout flow", () => {
     vi.setSystemTime(new Date("2026-01-01T12:00:00.000Z"));
 
     // 3. Start Workout -> unlocks Web Audio and enters Get Ready countdown
-    fireEvent.click(screen.getByRole("button", { name: /Start Workout/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Start workout/i }));
     expect(soundEngine.unlock).toHaveBeenCalled();
-    expect(screen.getByText("Get Ready")).toBeInTheDocument();
-    expect(screen.getByText("Skip Countdown")).toBeInTheDocument();
+    expect(screen.getByText("Get ready")).toBeInTheDocument();
+    expect(screen.getByText("Skip countdown")).toBeInTheDocument();
 
     // 4. Skip Countdown -> Segment 1 running
-    fireEvent.click(screen.getByRole("button", { name: "Skip Countdown" }));
-    expect(screen.getByText("Segment 1 / 3")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Skip countdown" }));
+    expect(screen.getByText("Segment 1 of 3")).toBeInTheDocument();
     expect(screen.getByText("Warmup Walk")).toBeInTheDocument();
 
     // 5. Pause and resume
@@ -144,29 +144,29 @@ describe("App end-to-end workout flow", () => {
     act(() => {
       vi.advanceTimersByTime(52_000);
     });
-    expect(screen.getByText("Switch In")).toBeInTheDocument();
-    expect(screen.getByText("Next Speed")).toBeInTheDocument();
+    expect(screen.getByText("Switch in")).toBeInTheDocument();
+    expect(screen.getByText("Next speed")).toBeInTheDocument();
 
     // 7. Advance 10s -> Segment 2 ("Fartblock 1")
     act(() => {
       vi.advanceTimersByTime(10_000);
     });
-    expect(screen.getByText("Segment 2 / 3")).toBeInTheDocument();
+    expect(screen.getByText("Segment 2 of 3")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Fartblock 1" })).toBeInTheDocument();
 
     // 8. Next segment -> Segment 3 ("Cooldown"), Next again -> Workout Complete
     fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
-    expect(screen.getByText("Segment 3 / 3")).toBeInTheDocument();
+    expect(screen.getByText("Segment 3 of 3")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
-    expect(screen.getByText("Workout Complete")).toBeInTheDocument();
+    expect(screen.getByText("Workout complete")).toBeInTheDocument();
     expect(screen.getByText("You crushed it!")).toBeInTheDocument();
     expect(screen.getByText("02:30")).toBeInTheDocument();
-    expect(screen.getByText("00:30")).toBeInTheDocument(); // Hard Effort
+    expect(screen.getByText("00:30")).toBeInTheDocument(); // Hard work
 
-    // 9. Run Again restarts countdown; All Workouts returns to preview
-    fireEvent.click(screen.getByRole("button", { name: /Run Again/i }));
-    expect(screen.getByText("Get Ready")).toBeInTheDocument();
+    // 9. Run again restarts countdown
+    fireEvent.click(screen.getByRole("button", { name: /Run again/i }));
+    expect(screen.getByText("Get ready")).toBeInTheDocument();
   });
 
   it("prompts confirmation before exiting an active workout", async () => {
@@ -175,9 +175,9 @@ describe("App end-to-end workout flow", () => {
 
     render(<App />);
 
-    fireEvent.click(await screen.findByRole("button", { name: /Fast Finish Ladder/i }));
+    fireEvent.click(await screen.findByRole("heading", { name: "Fast Finish Ladder" }));
     await screen.findByText("Warmup Walk");
-    fireEvent.click(screen.getByRole("button", { name: /Start Workout/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Start workout/i }));
 
     // Open exit dialog
     fireEvent.click(screen.getByRole("button", { name: "Exit workout" }));
@@ -185,26 +185,35 @@ describe("App end-to-end workout flow", () => {
     expect(dialog).toHaveAttribute("open");
     expect(screen.getByText("End workout?")).toBeInTheDocument();
 
-    // Keep Running closes dialog and stays on ActiveTimer
+    // Keep running closes dialog and stays on ActiveTimer
     const dialogEl = dialog as HTMLDialogElement;
-    fireEvent.click(screen.getByRole("button", { name: "Keep Running" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep running" }));
     act(() => {
       dialogEl.close("cancel");
     });
-    expect(screen.getByText("Get Ready")).toBeInTheDocument();
+    expect(screen.getByText("Get ready")).toBeInTheDocument();
 
-    // End Workout exits back to preview
+    // End workout exits back to preview
     fireEvent.click(screen.getByRole("button", { name: "Exit workout" }));
     act(() => {
       dialogEl.close("exit");
     });
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Start Workout/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Start workout/i })).toBeInTheDocument();
     });
   });
 
   it("switches both UI and localized workout content between English and Swedish", async () => {
     const localizedSummary: ScheduleSummary[] = [
+      {
+        id: "hard_one",
+        name: { en: "Norwegian 4×4", sv: "Norska 4×4" },
+        description: { en: "Hard VO2max", sv: "Hårt VO2max-pass" },
+        difficulty: 9,
+        total_duration_seconds: 2700,
+        segment_count: 1,
+        phase_slices: [{ phase: "work", duration_seconds: 240 }],
+      },
       {
         id: "interval1",
         name: { en: "Fast Finish Ladder", sv: "Snabb fartstege" },
@@ -241,20 +250,22 @@ describe("App end-to-end workout flow", () => {
 
     render(<App />);
 
-    // Starts in English (jsdom default en-US)
-    expect(await screen.findByText("Select a workout schedule")).toBeInTheDocument();
-    expect(screen.getByText("Fast Finish Ladder")).toBeInTheDocument();
+    // Starts in English and sorts workouts by difficulty ascending (5 before 9)
+    expect(await screen.findByText("Sorted by effort")).toBeInTheDocument();
+    const headings = screen.getAllByRole("heading", { level: 2 });
+    expect(headings.map((h) => h.textContent)).toEqual(["Fast Finish Ladder", "Norwegian 4×4"]);
 
     // Switch to Swedish via header toggle
     fireEvent.click(screen.getByRole("button", { name: "Switch language to Swedish" }));
-    expect(screen.getByText("Välj ett träningspass")).toBeInTheDocument();
+    expect(screen.getByText("Sorterat efter nivå")).toBeInTheDocument();
     expect(screen.getByText("Snabb fartstege")).toBeInTheDocument();
     expect(screen.getByLabelText("Svårighetsgrad 5 av 10")).toBeInTheDocument();
 
-    // Open workout preview -> everything renders in Swedish
-    fireEvent.click(screen.getByRole("button", { name: /Snabb fartstege/i }));
+    // Open workout preview -> everything renders in Swedish with split speed & incline
+    fireEvent.click(screen.getByRole("heading", { name: "Snabb fartstege" }));
     expect(await screen.findByText("Fartblock 1")).toBeInTheDocument();
-    expect(screen.getByText("12,5 km/h · 1% lutning")).toBeInTheDocument();
+    expect(screen.getAllByText(/12,5/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("1%")).toBeInTheDocument();
     expect(screen.getByText("Rak hållning")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Starta pass/i })).toBeInTheDocument();
   });

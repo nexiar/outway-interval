@@ -18,21 +18,21 @@ export function TimerControls({
   const { t } = useI18n();
 
   return (
-    <div className="flex items-center justify-center gap-4 sm:gap-6">
+    <div className="flex items-center justify-center gap-7 sm:gap-9">
       <button
         type="button"
         onClick={onPrevious}
         aria-label={t.timer.previousSegmentAria}
-        className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white transition active:scale-95 hover:bg-black/35"
+        className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-black/25 text-white/75 transition active:scale-95 hover:bg-black/40 hover:text-white"
       >
-        <SkipBack className="h-5 w-5 sm:h-6 sm:w-6 fill-current" aria-hidden="true" />
+        <SkipBack className="h-5 w-5 fill-current" aria-hidden="true" />
       </button>
 
       <button
         type="button"
         onClick={onTogglePlayPause}
         aria-label={isPaused ? t.timer.resumeWorkoutAria : t.timer.pauseWorkoutAria}
-        className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-white text-slate-950 shadow-xl shadow-black/30 transition active:scale-95 hover:bg-slate-100"
+        className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-white text-[#0A0B0D] shadow-xl shadow-black/35 transition active:scale-95 hover:bg-white/90"
       >
         {isPaused ? (
           <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9 fill-current" aria-hidden="true" />
@@ -45,9 +45,9 @@ export function TimerControls({
         type="button"
         onClick={onNext}
         aria-label={t.timer.nextSegmentAria}
-        className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white transition active:scale-95 hover:bg-black/35"
+        className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-black/25 text-white/75 transition active:scale-95 hover:bg-black/40 hover:text-white"
       >
-        <SkipForward className="h-5 w-5 sm:h-6 sm:w-6 fill-current" aria-hidden="true" />
+        <SkipForward className="h-5 w-5 fill-current" aria-hidden="true" />
       </button>
     </div>
   );

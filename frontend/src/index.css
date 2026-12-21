@@ -2,12 +2,25 @@
 
 :root {
   --target-size: 24px;
+  --surface-canvas: #0a0b0d;
+  --surface-elevated: #13161b;
+  --surface-hairline: #232832;
+  --ink-primary: #f7f8fa;
+  --ink-secondary: #9299a6;
+  --accent-signal: #ff4d1a;
 }
 
 @media (pointer: coarse) {
   :root {
     --target-size: 44px;
   }
+}
+
+.font-display-num {
+  font-family:
+    "DIN Condensed", "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 html,

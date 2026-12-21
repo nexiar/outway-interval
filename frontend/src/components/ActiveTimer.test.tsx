@@ -10,8 +10,8 @@ const scheduleWithInclines: ScheduleDetail = {
   id: "test-incline",
   name: "Incline Readability Test",
   description: "Verify primary speed stays large even with incline suffixes.",
-  total_duration_seconds: 180,
-  segment_count: 3,
+  total_duration_seconds: 240,
+  segment_count: 4,
   segments: [
     {
       index: 0,
@@ -33,12 +33,21 @@ const scheduleWithInclines: ScheduleDetail = {
     },
     {
       index: 2,
+      name: "Steep Climb",
+      duration_seconds: 60,
+      target_speed: "10.5 km/h · 7% incline",
+      phase: "work",
+      start_seconds: 120,
+      end_seconds: 180,
+    },
+    {
+      index: 3,
       name: "Plain Speed",
       duration_seconds: 60,
       target_speed: "14.0 km/h",
       phase: "work",
-      start_seconds: 120,
-      end_seconds: 180,
+      start_seconds: 180,
+      end_seconds: 240,
     },
   ],
 };
@@ -67,35 +76,46 @@ describe("ActiveTimer speed display readability", () => {
     vi.restoreAllMocks();
   });
 
-  it("uses the large speed font for standard speeds with incline detail", () => {
+  it("uses the large speed font for standard speeds with baseline-aligned incline", () => {
     renderTimer(true);
-    fireEvent.click(screen.getByRole("button", { name: "Skip Countdown" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip countdown" }));
 
-    const primarySpeed = screen.getByText("12.5 km/h");
-    expect(primarySpeed).toHaveClass("text-[clamp(2.35rem,10.5vw,3.35rem)]");
-    expect(primarySpeed).not.toHaveClass("text-[clamp(1.65rem,7.2vw,2.5rem)]");
-    expect(screen.getByText("1% incline")).toBeInTheDocument();
+    const primarySpeed = screen.getByText("12.5");
+    expect(primarySpeed).toHaveClass("text-[clamp(3.35rem,15.5vw,4.35rem)]");
+    expect(screen.getByText("Speed")).toBeInTheDocument();
+    expect(screen.getByText("Incline")).toBeInTheDocument();
+    expect(screen.getByText("1")).toBeInTheDocument();
     expect(screen.getByText("4:48 min/km")).toBeInTheDocument();
   });
 
-  it("uses the compact speed font only when the primary speed itself exceeds 14 chars", () => {
+  it("uses the dual-speed font size when two alternative speeds are shown", () => {
     renderTimer(false);
-    fireEvent.click(screen.getByRole("button", { name: "Skip Countdown" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip countdown" }));
     fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
 
-    const primarySpeed = screen.getByText("6.0 or 9.5 km/h");
-    expect(primarySpeed).toHaveClass("text-[clamp(1.65rem,7.2vw,2.5rem)]");
-    expect(screen.getByText("1% incline")).toBeInTheDocument();
+    const primarySpeed = screen.getByText("6.0 / 9.5");
+    expect(primarySpeed).toHaveClass("text-[clamp(2.35rem,10.5vw,3.15rem)]");
+    expect(screen.getByText("Incline")).toBeInTheDocument();
+  });
+
+  it("highlights steep hill inclines (>= 2%) in high-contrast amber", () => {
+    renderTimer(false);
+    fireEvent.click(screen.getByRole("button", { name: "Skip countdown" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
+
+    expect(screen.getByText("10.5")).toHaveClass("text-[clamp(3.35rem,15.5vw,4.35rem)]");
+    expect(screen.getByText("7")).toHaveClass("text-amber-300");
   });
 
   it("renders cleanly when a segment has no incline suffix", () => {
     renderTimer(false);
-    fireEvent.click(screen.getByRole("button", { name: "Skip Countdown" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip countdown" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
     fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
     fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
 
-    const primarySpeed = screen.getByText("14.0 km/h");
-    expect(primarySpeed).toHaveClass("text-[clamp(2.35rem,10.5vw,3.35rem)]");
-    expect(screen.queryByText(/incline/i)).not.toBeInTheDocument();
+    expect(screen.getByText("14.0")).toHaveClass("text-[clamp(3.35rem,15.5vw,4.35rem)]");
+    expect(screen.queryByText("Incline")).not.toBeInTheDocument();
   });
 });

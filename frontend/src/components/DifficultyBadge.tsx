@@ -1,12 +1,24 @@
-import { Flame } from "lucide-react";
-
 import { useI18n } from "../i18n";
 
 interface DifficultyBadgeProps {
   difficulty: number;
+  variant?: "column" | "inline";
 }
 
-function getDifficultyBadgeClasses(difficulty: number): string {
+function getDifficultyTextClass(difficulty: number): string {
+  if (difficulty <= 4) {
+    return "text-emerald-400";
+  }
+  if (difficulty <= 6) {
+    return "text-amber-300";
+  }
+  if (difficulty <= 8) {
+    return "text-orange-400";
+  }
+  return "text-rose-400";
+}
+
+function getDifficultyPillClasses(difficulty: number): string {
   if (difficulty <= 4) {
     return "border-emerald-400/35 bg-emerald-500/15 text-emerald-300";
   }
@@ -19,16 +31,27 @@ function getDifficultyBadgeClasses(difficulty: number): string {
   return "border-rose-400/45 bg-rose-500/20 text-rose-200";
 }
 
-export function DifficultyBadge({ difficulty }: DifficultyBadgeProps) {
+export function DifficultyBadge({ difficulty, variant = "inline" }: DifficultyBadgeProps) {
   const { t } = useI18n();
+
+  if (variant === "column") {
+    return (
+      <span
+        aria-label={t.difficulty.ariaLabel(difficulty)}
+        title={t.difficulty.title(difficulty)}
+        className={`font-display-num inline-block w-7 shrink-0 text-center text-3xl font-bold leading-none ${getDifficultyTextClass(difficulty)}`}
+      >
+        {difficulty}
+      </span>
+    );
+  }
 
   return (
     <span
       aria-label={t.difficulty.ariaLabel(difficulty)}
       title={t.difficulty.title(difficulty)}
-      className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center gap-1 rounded-full border px-2 text-[11px] font-bold leading-none tabular-nums ${getDifficultyBadgeClasses(difficulty)}`}
+      className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border px-1.5 text-xs font-bold leading-none tabular-nums ${getDifficultyPillClasses(difficulty)}`}
     >
-      <Flame className="h-3 w-3" aria-hidden="true" />
       {difficulty}
     </span>
   );

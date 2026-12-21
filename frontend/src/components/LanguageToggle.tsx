@@ -7,17 +7,17 @@ export function LanguageToggle() {
     <div
       role="group"
       aria-label={t.language.switcherLabel}
-      className="flex h-11 shrink-0 items-center rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs font-bold"
+      className="flex h-10 shrink-0 items-center rounded-xl border border-[#232832] bg-[#13161B] p-1 text-xs font-bold"
     >
       <button
         type="button"
         onClick={() => setLang("sv")}
         aria-pressed={lang === "sv"}
         aria-label={t.language.switchToSv}
-        className={`rounded-lg px-2 py-1.5 leading-none transition active:scale-95 ${
+        className={`rounded-lg px-2.5 py-1 leading-none transition active:scale-95 ${
           lang === "sv"
-            ? "bg-orange-500/25 text-orange-200"
-            : "text-slate-400 hover:text-slate-200"
+            ? "bg-[#FF4D1A] text-white"
+            : "text-[#9299A6] hover:text-[#F7F8FA]"
         }`}
       >
         SV
@@ -27,10 +27,10 @@ export function LanguageToggle() {
         onClick={() => setLang("en")}
         aria-pressed={lang === "en"}
         aria-label={t.language.switchToEn}
-        className={`rounded-lg px-2 py-1.5 leading-none transition active:scale-95 ${
+        className={`rounded-lg px-2.5 py-1 leading-none transition active:scale-95 ${
           lang === "en"
-            ? "bg-orange-500/25 text-orange-200"
-            : "text-slate-400 hover:text-slate-200"
+            ? "bg-[#FF4D1A] text-white"
+            : "text-[#9299A6] hover:text-[#F7F8FA]"
         }`}
       >
         EN

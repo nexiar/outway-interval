@@ -1,10 +1,12 @@
-import { ArrowRight, Flag, Gauge } from "lucide-react";
+import { Flag } from "lucide-react";
 
-import { formatPaceFromTargetSpeed, splitTargetSpeed } from "../engine/pace";
+import { formatPaceFromTargetSpeed } from "../engine/pace";
+import { parseTargetSpeed } from "../engine/speed";
 import { formatClock } from "../engine/timer";
 import { useI18n } from "../i18n";
 import { PHASE_THEMES } from "../theme/phases";
 import type { SegmentDetail } from "../types/schedule";
+import { SpeedReadout } from "./SpeedReadout";
 
 interface UpNextBannerProps {
   nextSegment: SegmentDetail | null;
@@ -30,15 +32,13 @@ export function UpNextBanner({
     return (
       <div
         aria-hidden={hidden}
-        className={`flex items-center justify-between gap-3 rounded-2xl border border-white/20 bg-black/25 px-4 py-3.5 transition-[opacity,transform] duration-300 ${visibilityClass}`}
+        className={`flex items-center justify-between gap-3 rounded-2xl bg-black/30 px-4 py-3 transition-[opacity,transform] duration-300 ${visibilityClass}`}
       >
         <div className="flex items-center gap-2.5">
-          <Flag className="h-5 w-5 text-white/90" aria-hidden="true" />
+          <Flag className="h-4 w-4 text-white/85" aria-hidden="true" />
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-white/75">
-              {t.upNext.upNext}
-            </p>
-            <p className="text-base font-bold text-white">{t.upNext.workoutComplete}</p>
+            <p className="text-xs font-medium text-white/70">{t.upNext.upNext}</p>
+            <p className="text-sm font-semibold text-white">{t.upNext.workoutComplete}</p>
           </div>
         </div>
       </div>
@@ -47,43 +47,48 @@ export function UpNextBanner({
 
   const nextTheme = PHASE_THEMES[nextSegment.phase];
   const nextName = text(nextSegment.name);
-  const nextSpeed = text(nextSegment.target_speed);
-  const nextPace = showPace ? formatPaceFromTargetSpeed(nextSpeed) : null;
+  const nextRawSpeed = text(nextSegment.target_speed);
+  const nextSpeed = parseTargetSpeed(nextRawSpeed);
+  const nextPace = showPace ? formatPaceFromTargetSpeed(nextRawSpeed) : null;
+  const isSteep = nextSpeed.inclineNumeric !== null && nextSpeed.inclineNumeric >= 2;
 
   return (
     <div
       aria-hidden={hidden}
-      className={`rounded-2xl border border-white/20 bg-black/25 px-3.5 py-2.5 sm:px-4 sm:py-3.5 transition-[opacity,transform] duration-300 ${visibilityClass}`}
+      className={`flex items-center justify-between gap-3 rounded-2xl bg-black/30 px-3.5 py-2.5 sm:px-4 sm:py-3 transition-[opacity,transform] duration-300 ${visibilityClass}`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/80">
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          {t.upNext.upNext}
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tabular-nums text-white/90">
+      <div className="min-w-0">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-white/70">
+          <span>{t.upNext.upNext}</span>
           <span
             className={`h-2 w-2 rounded-full ${nextTheme.barColor}`}
             aria-hidden="true"
           />
-          {t.phases[nextSegment.phase]} · {formatClock(nextSegment.duration_seconds)}
-        </span>
-      </div>
-
-      <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="min-w-0 text-sm sm:text-base font-bold leading-snug text-white line-clamp-1">
+          <span>{t.phases[nextSegment.phase]}</span>
+          <span className="tabular-nums">{formatClock(nextSegment.duration_seconds)}</span>
+        </div>
+        <p className="mt-0.5 truncate text-sm sm:text-base font-semibold text-white">
           {nextName}
         </p>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-black/30 px-2 py-0.5 sm:px-2.5 sm:py-0.5 text-xs sm:text-sm font-bold text-white">
-            <Gauge className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-white/80" aria-hidden="true" />
-            {nextSpeed}
-          </span>
-          {nextPace && (
-            <span className="text-[11px] sm:text-xs font-semibold tabular-nums text-white/75">
-              {nextPace}
+      </div>
+
+      <div className="shrink-0 text-right">
+        <p className="font-display-num text-2xl sm:text-3xl font-bold leading-none text-white">
+          {nextSpeed.speedValue}
+          {nextSpeed.speedUnit && (
+            <span className="ml-1 font-sans text-[11px] font-medium text-white/75">
+              {nextSpeed.speedUnit}
             </span>
           )}
-        </div>
+        </p>
+        <p className="mt-0.5 flex items-center justify-end gap-1.5 text-[11px] tabular-nums text-white/75">
+          {nextSpeed.inclineValue !== null && (
+            <span className={isSteep ? "font-bold text-amber-300" : ""}>
+              {nextSpeed.inclineValue}%
+            </span>
+          )}
+          {nextPace && <span>{nextPace}</span>}
+        </p>
       </div>
     </div>
   );
@@ -112,25 +117,25 @@ export function UpNextSpotlight({
       <div
         role="status"
         aria-live="polite"
-        className="up-next-rise w-full rounded-3xl border-2 border-white/75 bg-slate-950/55 p-4 sm:p-6 text-center text-white shadow-2xl shadow-black/45 backdrop-blur-xl"
+        className="up-next-rise w-full rounded-3xl border border-white/35 bg-[#0A0B0D]/82 p-5 sm:p-6 text-center text-white shadow-2xl shadow-black/50 backdrop-blur-xl"
       >
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/25 px-2.5 py-1 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-emerald-200">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
           <Flag className="h-3.5 w-3.5" aria-hidden="true" />
           {t.upNext.finishIn}
         </span>
 
         <div
-          className={`mt-2 sm:mt-3 text-5xl sm:text-7xl leading-none font-black tabular-nums tracking-tight ${
+          className={`font-display-num mt-2 text-7xl sm:text-8xl leading-[0.88] font-bold ${
             isFinalCountdown ? "text-amber-300" : "text-white"
           }`}
         >
           {secondsRemaining}
         </div>
 
-        <p className="mt-2 sm:mt-3 text-xl sm:text-2xl font-black text-white">
+        <p className="mt-3 text-xl sm:text-2xl font-bold text-white">
           {t.upNext.workoutComplete}
         </p>
-        <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm font-medium text-white/80">
+        <p className="mt-1 text-xs sm:text-sm font-medium text-white/75">
           {t.upNext.strongFinish}
         </p>
       </div>
@@ -139,77 +144,47 @@ export function UpNextSpotlight({
 
   const nextTheme = PHASE_THEMES[nextSegment.phase];
   const nextName = text(nextSegment.name);
-  const nextSpeed = text(nextSegment.target_speed);
-  const { speed: nextSpeedPrimary, detail: nextSpeedDetail } =
-    splitTargetSpeed(nextSpeed);
-  const isLongNextSpeed = nextSpeedPrimary.length > 14;
-  const nextPace = showPace ? formatPaceFromTargetSpeed(nextSpeed) : null;
+  const nextRawSpeed = text(nextSegment.target_speed);
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className="up-next-rise w-full max-h-full overflow-y-auto rounded-3xl border-2 border-white/75 bg-slate-950/55 p-4 sm:p-6 text-center text-white shadow-2xl shadow-black/45 backdrop-blur-xl"
+      className="up-next-rise w-full max-h-full overflow-y-auto rounded-3xl border border-white/35 bg-[#0A0B0D]/84 p-5 sm:p-6 text-center text-white shadow-2xl shadow-black/50 backdrop-blur-xl"
     >
-      <div className="flex items-center justify-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-white">
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          {t.upNext.switchIn}
-        </span>
+      <div className="flex items-center justify-center gap-2 text-xs font-semibold text-white/80">
+        <span>{t.upNext.switchIn}</span>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${nextTheme.badgeBg}`}
-        >
-          <span
-            className={`h-2 w-2 rounded-full ${nextTheme.barColor}`}
-            aria-hidden="true"
-          />
-          {t.phases[nextSegment.phase]}
-        </span>
+          className={`h-2 w-2 rounded-full ${nextTheme.barColor}`}
+          aria-hidden="true"
+        />
+        <span className="text-white">{t.phases[nextSegment.phase]}</span>
       </div>
 
       {/* Countdown seconds until switch */}
       <div
-        className={`mt-2 sm:mt-3 text-5xl sm:text-7xl leading-none font-black tabular-nums tracking-tight transition-colors ${
+        className={`font-display-num mt-2 text-7xl sm:text-8xl leading-[0.88] font-bold transition-colors ${
           isFinalCountdown ? "text-amber-300" : "text-white"
         }`}
       >
         {secondsRemaining}
       </div>
 
-      {/* Prominent next speed target */}
-      <div className="mt-3 sm:mt-4 rounded-2xl border border-white/25 bg-black/25 px-4 py-3 sm:px-5 sm:py-5">
-        <p className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-white/75">
-          {t.upNext.nextSpeed}
-        </p>
-        <div className="mt-1 sm:mt-1.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-          <Gauge className="h-6 w-6 sm:h-8 sm:w-8 shrink-0 text-amber-300" aria-hidden="true" />
-          <span
-            className={`font-black leading-tight tracking-tight tabular-nums text-white ${
-              isLongNextSpeed
-                ? "text-[clamp(1.5rem,6.8vw,2.25rem)]"
-                : "text-[clamp(2.1rem,9.5vw,3rem)]"
-            }`}
-          >
-            {nextSpeedPrimary}
-          </span>
-        </div>
-        {(nextSpeedDetail || nextPace) && (
-          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-bold tabular-nums text-white/85">
-            {nextSpeedDetail && (
-              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-white">
-                {nextSpeedDetail}
-              </span>
-            )}
-            {nextPace && <span className="text-white/80">{nextPace}</span>}
-          </div>
-        )}
+      {/* Baseline-locked next speed + incline readout */}
+      <div className="mt-3 sm:mt-4">
+        <SpeedReadout
+          targetSpeed={nextRawSpeed}
+          showPace={showPace}
+          speedLabel={t.upNext.nextSpeed}
+          compact
+        />
       </div>
 
       {/* Concise next segment label + duration */}
-      <p className="mt-3 sm:mt-4 text-base sm:text-lg font-bold leading-snug text-white line-clamp-1">
+      <p className="mt-3 text-base sm:text-lg font-semibold leading-snug text-white line-clamp-1">
         {nextName}
       </p>
-      <p className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-white/80">
+      <p className="mt-0.5 text-xs sm:text-sm font-medium tabular-nums text-white/75">
         {formatClock(nextSegment.duration_seconds)}
       </p>
     </div>
