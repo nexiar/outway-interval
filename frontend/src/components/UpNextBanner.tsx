@@ -1,6 +1,6 @@
 import { ArrowRight, Flag, Gauge } from "lucide-react";
 
-import { formatPaceFromTargetSpeed } from "../engine/pace";
+import { formatPaceFromTargetSpeed, splitTargetSpeed } from "../engine/pace";
 import { formatClock } from "../engine/timer";
 import { useI18n } from "../i18n";
 import { PHASE_THEMES } from "../theme/phases";
@@ -140,6 +140,9 @@ export function UpNextSpotlight({
   const nextTheme = PHASE_THEMES[nextSegment.phase];
   const nextName = text(nextSegment.name);
   const nextSpeed = text(nextSegment.target_speed);
+  const { speed: nextSpeedPrimary, detail: nextSpeedDetail } =
+    splitTargetSpeed(nextSpeed);
+  const isLongNextSpeed = nextSpeedPrimary.length > 14;
   const nextPace = showPace ? formatPaceFromTargetSpeed(nextSpeed) : null;
 
   return (
@@ -180,14 +183,25 @@ export function UpNextSpotlight({
         </p>
         <div className="mt-1 sm:mt-1.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           <Gauge className="h-6 w-6 sm:h-8 sm:w-8 shrink-0 text-amber-300" aria-hidden="true" />
-          <span className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl md:text-5xl">
-            {nextSpeed}
+          <span
+            className={`font-black leading-tight tracking-tight tabular-nums text-white ${
+              isLongNextSpeed
+                ? "text-[clamp(1.5rem,6.8vw,2.25rem)]"
+                : "text-[clamp(2.1rem,9.5vw,3rem)]"
+            }`}
+          >
+            {nextSpeedPrimary}
           </span>
         </div>
-        {nextPace && (
-          <p className="mt-1 sm:mt-1.5 text-xs sm:text-sm font-semibold tabular-nums text-white/80">
-            {nextPace}
-          </p>
+        {(nextSpeedDetail || nextPace) && (
+          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-bold tabular-nums text-white/85">
+            {nextSpeedDetail && (
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-white">
+                {nextSpeedDetail}
+              </span>
+            )}
+            {nextPace && <span className="text-white/80">{nextPace}</span>}
+          </div>
         )}
       </div>
 

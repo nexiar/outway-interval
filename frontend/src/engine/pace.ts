@@ -16,6 +16,32 @@ const KMH_PREFIX_RE = /^(.*?)\bkm\/h\b/i;
 const NUMBER_RE = /\d+(?:[.,]\d+)?/g;
 const RANGE_SEP_RE = /\d+(?:[.,]\d+)?\s*[-–—]\s*\d+(?:[.,]\d+)?/;
 
+export interface ParsedTargetSpeed {
+  /** Primary speed portion, e.g. "12,5 km/h" or "6,0 eller 9,5 km/h". */
+  speed: string;
+  /** Trailing detail after "·", e.g. "1% lutning" or "3% incline", if present. */
+  detail: string | null;
+}
+
+/**
+ * Split a free-text target_speed string like "12,5 km/h · 1% lutning" into its
+ * primary speed label and optional secondary detail (such as treadmill incline).
+ */
+export function splitTargetSpeed(targetSpeed: string): ParsedTargetSpeed {
+  const trimmed = targetSpeed.trim();
+  const separatorIndex = trimmed.indexOf("·");
+  if (separatorIndex === -1) {
+    return { speed: trimmed, detail: null };
+  }
+
+  const speed = trimmed.slice(0, separatorIndex).trim();
+  const detail = trimmed.slice(separatorIndex + 1).trim();
+  if (!speed) {
+    return { speed: trimmed, detail: null };
+  }
+  return { speed, detail: detail || null };
+}
+
 /**
  * Parse km/h speed value(s) from a free-text target_speed string and return
  * the equivalent min/km pace string, ignoring trailing details like incline (%).

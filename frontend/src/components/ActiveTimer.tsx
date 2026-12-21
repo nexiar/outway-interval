@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { FastForward, Gauge, Volume2, VolumeX, X } from "lucide-react";
 
-import { formatPaceFromTargetSpeed } from "../engine/pace";
+import { formatPaceFromTargetSpeed, splitTargetSpeed } from "../engine/pace";
 import { formatClock, formatRemainingMs } from "../engine/timer";
 import { useIntervalTimer } from "../hooks/useIntervalTimer";
 import { useI18n } from "../i18n";
@@ -87,7 +87,9 @@ export function ActiveTimer({
   const totalProgressPct = Math.round(totalProgressRatio * 100);
   const showSpotlight = snapshot.isPreTransitionWarning && !isScrubbingSegment;
   const currentPace = showPace ? formatPaceFromTargetSpeed(currentSegSpeed) : null;
-  const isLongSpeedLabel = currentSegSpeed.length > 14;
+  const { speed: currentSpeedPrimary, detail: currentSpeedDetail } =
+    splitTargetSpeed(currentSegSpeed);
+  const isLongSpeedLabel = currentSpeedPrimary.length > 14;
   const segmentTickPercents = schedule.segments
     .slice(1)
     .map((seg) => (seg.start_seconds / schedule.total_duration_seconds) * 100);
@@ -193,14 +195,19 @@ export function ActiveTimer({
               <h1 className="mt-0.5 sm:mt-1 text-base sm:text-xl font-bold text-white line-clamp-1">
                 {currentSegName}
               </h1>
-              <p className="mt-1.5 sm:mt-2 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-xl bg-white/15 px-3 py-1.5 sm:px-4 sm:py-2 text-xl sm:text-2xl font-black text-white">
+              <p className="mt-1.5 sm:mt-2 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-xl bg-white/15 px-3 py-1.5 sm:px-4 sm:py-2 text-xl sm:text-2xl font-black tabular-nums text-white">
                 <Gauge className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" aria-hidden="true" />
-                <span>{currentSegSpeed}</span>
+                <span>{currentSpeedPrimary}</span>
               </p>
-              {currentPace && (
-                <p className="mt-1 text-xs sm:text-sm font-semibold tabular-nums text-white/80">
-                  {currentPace}
-                </p>
+              {(currentSpeedDetail || currentPace) && (
+                <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:text-sm font-semibold tabular-nums text-white/80">
+                  {currentSpeedDetail && (
+                    <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-white/95">
+                      {currentSpeedDetail}
+                    </span>
+                  )}
+                  {currentPace && <span>{currentPace}</span>}
+                </div>
               )}
             </div>
 
@@ -260,19 +267,26 @@ export function ActiveTimer({
                       aria-hidden="true"
                     />
                     <span
-                      className={`font-black leading-tight tracking-tight text-white ${
+                      className={`font-black leading-tight tracking-tight tabular-nums text-white ${
                         isLongSpeedLabel
                           ? "text-[clamp(1.65rem,7.2vw,2.5rem)]"
                           : "text-[clamp(2.35rem,10.5vw,3.35rem)]"
                       }`}
                     >
-                      {currentSegSpeed}
+                      {currentSpeedPrimary}
                     </span>
                   </div>
-                  {currentPace && (
-                    <span className="mt-1 text-sm sm:text-base font-bold tabular-nums text-white/80">
-                      {currentPace}
-                    </span>
+                  {(currentSpeedDetail || currentPace) && (
+                    <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-sm sm:text-base font-bold tabular-nums text-white/85">
+                      {currentSpeedDetail && (
+                        <span className="rounded-full bg-white/15 px-3 py-0.5 text-white">
+                          {currentSpeedDetail}
+                        </span>
+                      )}
+                      {currentPace && (
+                        <span className="text-white/80">{currentPace}</span>
+                      )}
+                    </div>
                   )}
                 </div>
 

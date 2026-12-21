@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPaceFromTargetSpeed, speedKmhToPace } from "./pace";
+import {
+  formatPaceFromTargetSpeed,
+  speedKmhToPace,
+  splitTargetSpeed,
+} from "./pace";
 
 describe("speedKmhToPace", () => {
   it("converts standard running speeds accurately", () => {
@@ -49,5 +53,44 @@ describe("formatPaceFromTargetSpeed", () => {
     expect(formatPaceFromTargetSpeed("0 km/h")).toBeNull();
     expect(formatPaceFromTargetSpeed("Easy conversational pace")).toBeNull();
     expect(formatPaceFromTargetSpeed("5% lutning")).toBeNull();
+  });
+});
+
+describe("splitTargetSpeed", () => {
+  it("splits speed and incline detail around the middle dot", () => {
+    expect(splitTargetSpeed("12.5 km/h · 1% incline")).toEqual({
+      speed: "12.5 km/h",
+      detail: "1% incline",
+    });
+    expect(splitTargetSpeed("11,8 km/h · 3% lutning")).toEqual({
+      speed: "11,8 km/h",
+      detail: "3% lutning",
+    });
+    expect(splitTargetSpeed("6,0 eller 9,5 km/h · 1% lutning")).toEqual({
+      speed: "6,0 eller 9,5 km/h",
+      detail: "1% lutning",
+    });
+  });
+
+  it("returns null detail when no separator is present", () => {
+    expect(splitTargetSpeed("12,5 km/h")).toEqual({
+      speed: "12,5 km/h",
+      detail: null,
+    });
+    expect(splitTargetSpeed("  6.0 km/h  ")).toEqual({
+      speed: "6.0 km/h",
+      detail: null,
+    });
+  });
+
+  it("handles edge cases cleanly", () => {
+    expect(splitTargetSpeed("12,5 km/h · ")).toEqual({
+      speed: "12,5 km/h",
+      detail: null,
+    });
+    expect(splitTargetSpeed("· 1% incline")).toEqual({
+      speed: "· 1% incline",
+      detail: null,
+    });
   });
 });
