@@ -19,6 +19,32 @@ import {
 import type { ScheduleDetail } from "../types/schedule";
 import { useWakeLock, type WakeLockState } from "./useWakeLock";
 
+/** Lightweight evaluation cadence (100ms gives crisp <100ms audio cues without 60fps CPU drain). */
+const TICK_INTERVAL_MS = 100;
+
+/**
+ * Determine whether a new snapshot produces any visible UI change so React
+ * skips redundant re-renders between whole-second ticks and subtle bar steps.
+ */
+function hasVisualChange(prev: TimerSnapshot | null, next: TimerSnapshot): boolean {
+  if (!prev) return true;
+  if (prev.status !== next.status) return true;
+  if (prev.readySecondsRemaining !== next.readySecondsRemaining) return true;
+  if (prev.currentSegmentIndex !== next.currentSegmentIndex) return true;
+  if (prev.segmentRemainingSeconds !== next.segmentRemainingSeconds) return true;
+  if (prev.isPreTransitionWarning !== next.isPreTransitionWarning) return true;
+  if (Math.floor(prev.totalElapsedMs / 1000) !== Math.floor(next.totalElapsedMs / 1000)) {
+    return true;
+  }
+  if (Math.floor(prev.segmentElapsedMs / 1000) !== Math.floor(next.segmentElapsedMs / 1000)) {
+    return true;
+  }
+  if (Math.round(prev.segmentProgress * 400) !== Math.round(next.segmentProgress * 400)) {
+    return true;
+  }
+  return false;
+}
+
 export interface UseIntervalTimerResult {
   snapshot: TimerSnapshot;
   isMuted: boolean;
@@ -55,6 +81,7 @@ export function useIntervalTimer(
     () => evaluateTimer(timerState, schedule, Date.now()).snapshot,
   );
   const lastSnapshotRef = useRef<TimerSnapshot | null>(null);
+  const lastRenderedSnapshotRef = useRef<TimerSnapshot | null>(snapshot);
   const scheduleIdRef = useRef<string>(schedule.id);
 
   const [isMuted, setIsMuted] = useState(() => soundEngine.isMuted());
@@ -70,6 +97,7 @@ export function useIntervalTimer(
     setTimerState(fresh);
     const evaluated = evaluateTimer(fresh, schedule, Date.now());
     lastSnapshotRef.current = null;
+    lastRenderedSnapshotRef.current = evaluated.snapshot;
     setSnapshot(evaluated.snapshot);
   }, [schedule, autoStart]);
 
@@ -80,8 +108,6 @@ export function useIntervalTimer(
 
   useEffect(() => {
     if (!isTicking) return;
-
-    let rafId: number | null = null;
 
     const tick = (): void => {
       const now = Date.now();
@@ -103,23 +129,26 @@ export function useIntervalTimer(
       } else {
         stateRef.current = nextState;
       }
-      setSnapshot(nextSnapshot);
+
+      if (hasVisualChange(lastRenderedSnapshotRef.current, nextSnapshot)) {
+        lastRenderedSnapshotRef.current = nextSnapshot;
+        setSnapshot(nextSnapshot);
+      }
     };
 
-    const loop = (): void => {
-      tick();
-      rafId = window.requestAnimationFrame(loop);
+    const handleVisibilityChange = (): void => {
+      if (document.visibilityState === "visible") {
+        tick();
+      }
     };
 
-    rafId = window.requestAnimationFrame(loop);
-    // Secondary low-frequency fallback ensures cues still fire if rAF pauses briefly
-    const intervalId = window.setInterval(tick, 200);
+    tick();
+    const intervalId = window.setInterval(tick, TICK_INTERVAL_MS);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
       window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [isTicking, schedule]);
 
@@ -138,6 +167,7 @@ export function useIntervalTimer(
       }
       stateRef.current = evaluatedState;
       lastSnapshotRef.current = evaluatedSnapshot;
+      lastRenderedSnapshotRef.current = evaluatedSnapshot;
       setTimerState(evaluatedState);
       setSnapshot(evaluatedSnapshot);
     },

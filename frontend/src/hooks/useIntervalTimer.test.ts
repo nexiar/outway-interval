@@ -163,4 +163,52 @@ describe("useIntervalTimer", () => {
     expect(result.current.snapshot.currentSegmentIndex).toBe(0);
     expect(result.current.snapshot.totalElapsedMs).toBe(0);
   });
+
+  it("avoids 60fps re-renders on long segments while keeping audio cues accurate", () => {
+    const longWorkout: ScheduleDetail = {
+      id: "long_run",
+      name: "Long Segment",
+      description: "Battery optimization check",
+      total_duration_seconds: 240,
+      segment_count: 1,
+      segments: [
+        {
+          index: 0,
+          name: "4-min Block",
+          duration_seconds: 240,
+          target_speed: "14,0 km/h",
+          phase: "work",
+          start_seconds: 0,
+          end_seconds: 240,
+        },
+      ],
+    };
+
+    const rafSpy = vi.spyOn(window, "requestAnimationFrame");
+    let renderCount = 0;
+    const { result } = renderHook(() => {
+      renderCount += 1;
+      return useIntervalTimer(longWorkout, { autoStart: false });
+    });
+
+    act(() => {
+      result.current.skipReady();
+    });
+    const rendersBeforeRun = renderCount;
+
+    // Advance 50 discrete 100ms ticks (5 full seconds):
+    // without throttling, 50 ticks or 300 rAF frames would re-render React.
+    // With visual-change gating, only whole-second + progress ticks re-render (~5–15).
+    for (let i = 0; i < 50; i += 1) {
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+    }
+
+    const rendersDuring5Sec = renderCount - rendersBeforeRun;
+    expect(rafSpy).not.toHaveBeenCalled();
+    expect(rendersDuring5Sec).toBeGreaterThanOrEqual(5);
+    expect(rendersDuring5Sec).toBeLessThanOrEqual(15);
+    expect(result.current.snapshot.segmentRemainingSeconds).toBe(235);
+  });
 });
