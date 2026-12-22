@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { FastForward, Volume2, VolumeX, X } from "lucide-react";
 
+import { estimateElapsedDistanceKm, formatLiveDistance } from "../engine/distance";
 import { clearActiveSession } from "../engine/sessionStorage";
 import { formatClock, formatRemainingMs, type TimerState } from "../engine/timer";
 import { useIntervalTimer } from "../hooks/useIntervalTimer";
@@ -30,7 +31,7 @@ export function ActiveTimer({
   onTogglePace,
   onExit,
 }: ActiveTimerProps) {
-  const { t, text } = useI18n();
+  const { lang, t, text } = useI18n();
   const {
     snapshot,
     isMuted,
@@ -94,6 +95,7 @@ export function ActiveTimer({
 
   const totalProgressRatio = Math.min(1, Math.max(0, snapshot.totalProgress));
   const totalProgressPct = Math.round(totalProgressRatio * 100);
+  const liveDistanceKm = estimateElapsedDistanceKm(schedule, snapshot.totalElapsedMs);
   const showSpotlight = snapshot.isPreTransitionWarning && !isScrubbingSegment;
   const segmentTickPercents = schedule.segments
     .slice(1)
@@ -129,6 +131,7 @@ export function ActiveTimer({
               <p className="text-[11px] font-medium tabular-nums text-white/75">
                 {formatClock(Math.floor(snapshot.totalElapsedMs / 1000))} /{" "}
                 {formatClock(schedule.total_duration_seconds)}
+                {liveDistanceKm !== null && ` · ${formatLiveDistance(liveDistanceKm, lang)}`}
               </p>
             </div>
 

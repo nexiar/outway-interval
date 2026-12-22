@@ -1,6 +1,7 @@
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { List, RotateCcw, Trophy } from "lucide-react";
 
+import { estimateScheduleDistance, formatDistanceValue } from "../engine/distance";
 import { formatClock, summarizeSchedule } from "../engine/timer";
 import { useI18n } from "../i18n";
 import type { ScheduleDetail } from "../types/schedule";
@@ -49,8 +50,12 @@ export function WorkoutComplete({
   onRunAgain,
   onBackToList,
 }: WorkoutCompleteProps) {
-  const { t, text } = useI18n();
+  const { lang, t, text } = useI18n();
   const stats = summarizeSchedule(schedule);
+  const distanceEstimate = useMemo(
+    () => estimateScheduleDistance(schedule.segments),
+    [schedule.segments],
+  );
   const phaseSlices = schedule.segments.map((seg) => ({
     phase: seg.phase,
     duration_seconds: seg.duration_seconds,
@@ -118,10 +123,22 @@ export function WorkoutComplete({
             </div>
 
             <div>
-              <p className="text-xs text-[#9299A6]">{t.complete.segmentsDone}</p>
-              <p className="font-display-num mt-0.5 text-3xl font-bold leading-none text-[#F7F8FA]">
-                {stats.segmentCount}
-              </p>
+              {distanceEstimate ? (
+                <>
+                  <p className="text-xs text-[#9299A6]">{t.complete.estDistance}</p>
+                  <p className="font-display-num mt-0.5 text-3xl font-bold leading-none text-[#F7F8FA]">
+                    {formatDistanceValue(distanceEstimate, lang)}{" "}
+                    <span className="font-sans text-xs font-medium text-[#9299A6]">km</span>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs text-[#9299A6]">{t.complete.segmentsDone}</p>
+                  <p className="font-display-num mt-0.5 text-3xl font-bold leading-none text-[#F7F8FA]">
+                    {stats.segmentCount}
+                  </p>
+                </>
+              )}
             </div>
 
             {stats.workSegmentCount > 0 && (

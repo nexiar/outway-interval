@@ -164,6 +164,7 @@ describe("App end-to-end workout flow", () => {
     expect(screen.getByText("Workout complete")).toBeInTheDocument();
     expect(screen.getByText("You crushed it!")).toBeInTheDocument();
     expect(screen.getByText("02:30")).toBeInTheDocument();
+    expect(screen.getByText("~0.3")).toBeInTheDocument(); // 60s@6 + 30s@12.5 + 60s@6 = 0.304 km
     expect(screen.getByText("00:30")).toBeInTheDocument(); // Hard work
 
     // 9. Run again restarts countdown
@@ -377,13 +378,17 @@ describe("App end-to-end workout flow", () => {
     fireEvent.click(await screen.findByRole("heading", { name: "Norwegian 4×4" }));
     const slider = await screen.findByRole("slider", { name: "Interval speed" });
     expect(slider).toHaveValue("14");
+    // 120s@6.0 (0.2) + 240s@14.0 (0.933) + 240s@9.2 (0.613) = 1.747 km -> ~1.7
+    expect(screen.getByText("~1.7")).toBeInTheDocument();
 
     // Adjust slider to 16.0 km/h -> work becomes 16.0, cooldown gently moves 9.2 -> 9.5, walk stays 6.0
+    // New distance: 0.2 + 1.067 + 0.633 = 1.900 km -> ~1.9
     fireEvent.change(slider, { target: { value: "16" } });
     expect(window.localStorage.getItem("outway.paceSlider.norwegian_4x4")).toBe("16.0");
     expect(screen.getAllByText(/16\.0/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("9.5")).toBeInTheDocument();
     expect(screen.getByText("6.0")).toBeInTheDocument();
+    expect(screen.getByText("~1.9")).toBeInTheDocument();
 
     // Start workout -> scaled 16.0 km/h carries into ActiveTimer when skipping to Interval 1
     fireEvent.click(screen.getByRole("button", { name: /Start workout/i }));

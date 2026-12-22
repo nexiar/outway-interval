@@ -1,6 +1,7 @@
 import { useId, useMemo } from "react";
 import { ArrowLeft, Minus, Play, Plus, RotateCcw } from "lucide-react";
 
+import { estimateScheduleDistance, formatDistanceValue } from "../engine/distance";
 import { formatPaceFromTargetSpeed, speedKmhToPace } from "../engine/pace";
 import { roundTenth } from "../engine/paceScaling";
 import { formatSpeedNumber, parseTargetSpeed } from "../engine/speed";
@@ -39,6 +40,10 @@ export function WorkoutPreview({
   const scheduleName = text(schedule.name);
   const scheduleDescription = text(schedule.description);
   const stats = useMemo(() => summarizeSchedule(schedule), [schedule]);
+  const distanceEstimate = useMemo(
+    () => estimateScheduleDistance(schedule.segments),
+    [schedule.segments],
+  );
 
   const parsedSegments = useMemo(
     () =>
@@ -164,13 +169,23 @@ export function WorkoutPreview({
             paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
           }}
         >
-          <div className="grid grid-cols-3 gap-3">
+          <div className={distanceEstimate ? "grid grid-cols-2 gap-x-4 gap-y-3" : "grid grid-cols-3 gap-3"}>
             <div>
               <p className="text-xs text-[#9299A6]">{t.preview.totalTime}</p>
               <p className="font-display-num mt-0.5 text-3xl font-bold leading-none text-[#F7F8FA]">
                 {formatClock(schedule.total_duration_seconds)}
               </p>
             </div>
+
+            {distanceEstimate && (
+              <div>
+                <p className="text-xs text-[#9299A6]">{t.preview.estDistance}</p>
+                <p className="font-display-num mt-0.5 text-3xl font-bold leading-none text-[#F7F8FA]">
+                  {formatDistanceValue(distanceEstimate, lang)}{" "}
+                  <span className="font-sans text-xs font-medium text-[#9299A6]">km</span>
+                </p>
+              </div>
+            )}
 
             <div>
               <p className="text-xs text-[#9299A6]">{t.preview.hardWork}</p>
