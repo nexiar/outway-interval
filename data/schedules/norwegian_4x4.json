@@ -5,8 +5,8 @@
     "sv": "Norska 4×4"
   },
   "description": {
-    "en": "45 min classic VO2max workout: 12 min progressive warmup, 4 × 4 min hard intervals at 14.0 km/h (1% incline) with 3 min active recovery jogs (9.2 km/h), and 8 min cooldown.",
-    "sv": "45 min klassiskt VO2max-pass: 12 min progressiv uppvärmning, 4 × 4 min hårda intervaller i 14,0 km/h (1% lutning) med 3 min aktiv joggvila (9,2 km/h) och 8 min nedvarvning."
+    "en": "45 min classic VO2max workout: 12 min progressive warmup, 4 × 4 min hard intervals (85–95% HRmax, 1% incline) with 3 min active recovery jogs, and 8 min cooldown.",
+    "sv": "45 min klassiskt VO2max-pass: 12 min progressiv uppvärmning, 4 × 4 min hårda intervaller (85–95 % maxpuls, 1% lutning) med 3 min aktiv joggvila och 8 min nedvarvning."
   },
   "difficulty": 9,
   "pace_slider": {
