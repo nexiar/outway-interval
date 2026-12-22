@@ -36,6 +36,10 @@ export const en = {
     segments: (count: number) => (count === 1 ? "1 segment" : `${count} segments`),
     info: "Info",
     toggleInfoAria: (name: string) => `Toggle details for ${name}`,
+    resumeInProgress: "In progress",
+    resumePaused: "Paused",
+    resumeButton: "Resume",
+    dismissResumeAria: "Dismiss saved workout",
   },
   preview: {
     backAria: "Back to workouts",

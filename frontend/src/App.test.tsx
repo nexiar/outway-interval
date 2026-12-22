@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import * as schedulesApi from "./api/schedules";
 import { soundEngine } from "./audio/soundEngine";
+import { saveActiveSession } from "./engine/sessionStorage";
+import { pauseWorkout, skipReadyCountdown } from "./engine/timer";
 import type { ScheduleDetail, ScheduleSummary } from "./types/schedule";
 
 const sampleSummaries: ScheduleSummary[] = [
@@ -268,5 +270,44 @@ describe("App end-to-end workout flow", () => {
     expect(screen.getByText("1%")).toBeInTheDocument();
     expect(screen.getByText("Rak hållning")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Starta pass/i })).toBeInTheDocument();
+  });
+
+  it("shows resume banner for a saved session and resumes directly at saved progress", async () => {
+    const now = Date.now();
+    // Simulate a workout paused at 65s (inside Segment 2: Fartblock 1) 5 minutes ago
+    const running = skipReadyCountdown(now - 5 * 60_000 - 65_000);
+    const paused = pauseWorkout(running, sampleDetail, now - 5 * 60_000);
+    saveActiveSession(sampleDetail, paused, now - 5 * 60_000);
+
+    vi.spyOn(schedulesApi, "fetchSchedules").mockResolvedValueOnce(sampleSummaries);
+    vi.spyOn(schedulesApi, "fetchSchedule").mockResolvedValueOnce(sampleDetail);
+
+    render(<App />);
+
+    expect(await screen.findByText("Paused")).toBeInTheDocument();
+    expect(screen.getByText("01:05 / 02:30")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+
+    // Jumps straight back into Segment 2 ("Fartblock 1"), paused without replaying chimes
+    expect(await screen.findByText("Segment 2 of 3")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fartblock 1" })).toBeInTheDocument();
+    expect(soundEngine.unlock).toHaveBeenCalled();
+    expect(soundEngine.playCue).not.toHaveBeenCalled();
+  });
+
+  it("allows dismissing a saved workout banner and clears storage", async () => {
+    const now = Date.now();
+    saveActiveSession(sampleDetail, skipReadyCountdown(now - 30_000), now - 30_000);
+
+    vi.spyOn(schedulesApi, "fetchSchedules").mockResolvedValueOnce(sampleSummaries);
+
+    render(<App />);
+
+    expect(await screen.findByText("In progress")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss saved workout" }));
+
+    expect(screen.queryByText("In progress")).not.toBeInTheDocument();
+    expect(window.localStorage.getItem("outway.activeSession.v1")).toBeNull();
   });
 });

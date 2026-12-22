@@ -2,6 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { soundEngine } from "../audio/soundEngine";
 import {
+  clearActiveSession,
+  isPersistableTimerState,
+  saveActiveSession,
+} from "../engine/sessionStorage";
+import {
   createInitialTimerState,
   detectAudioCues,
   evaluateTimer,
@@ -64,6 +69,10 @@ export interface UseIntervalTimerResult {
 
 export interface UseIntervalTimerOptions {
   autoStart?: boolean;
+  /** Resume directly from a persisted TimerState instead of starting fresh. */
+  initialState?: TimerState | null;
+  /** Persist active running/paused progress to localStorage (default true). */
+  persistSession?: boolean;
 }
 
 export function useIntervalTimer(
@@ -71,20 +80,37 @@ export function useIntervalTimer(
   options?: UseIntervalTimerOptions,
 ): UseIntervalTimerResult {
   const autoStart = options?.autoStart ?? false;
+  const initialState = options?.initialState ?? null;
+  const persistSession = options?.persistSession ?? true;
 
-  const [timerState, setTimerState] = useState<TimerState>(() =>
-    autoStart ? startWorkout(Date.now()) : createInitialTimerState(),
-  );
+  const [timerState, setTimerState] = useState<TimerState>(() => {
+    const now = Date.now();
+    if (initialState) {
+      return evaluateTimer(initialState, schedule, now).state;
+    }
+    return autoStart ? startWorkout(now) : createInitialTimerState();
+  });
   const stateRef = useRef<TimerState>(timerState);
 
   const [snapshot, setSnapshot] = useState<TimerSnapshot>(
     () => evaluateTimer(timerState, schedule, Date.now()).snapshot,
   );
-  const lastSnapshotRef = useRef<TimerSnapshot | null>(null);
+  // Seed lastSnapshotRef when resuming so past transitions never replay audio chimes
+  const lastSnapshotRef = useRef<TimerSnapshot | null>(initialState ? snapshot : null);
   const lastRenderedSnapshotRef = useRef<TimerSnapshot | null>(snapshot);
   const scheduleIdRef = useRef<string>(schedule.id);
 
   const [isMuted, setIsMuted] = useState(() => soundEngine.isMuted());
+
+  // Persist active workout transitions (and clear on completion) without writing on every tick
+  useEffect(() => {
+    if (!persistSession) return;
+    if (timerState.status === "completed") {
+      clearActiveSession();
+    } else if (isPersistableTimerState(timerState)) {
+      saveActiveSession(schedule, timerState);
+    }
+  }, [persistSession, schedule, timerState]);
 
   // Reset only when switching to a different schedule (not on StrictMode remount)
   useEffect(() => {

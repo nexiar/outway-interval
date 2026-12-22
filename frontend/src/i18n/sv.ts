@@ -34,6 +34,10 @@ export const sv: Translations = {
     segments: (count: number) => `${count} segment`,
     info: "Info",
     toggleInfoAria: (name: string) => `Visa eller dölj info för ${name}`,
+    resumeInProgress: "Pågående pass",
+    resumePaused: "Pausat pass",
+    resumeButton: "Återuppta",
+    dismissResumeAria: "Avfärda sparat pass",
   },
   preview: {
     backAria: "Tillbaka till träningspass",

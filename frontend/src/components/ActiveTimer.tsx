@@ -1,7 +1,8 @@
 import { useId, useRef, useState } from "react";
 import { FastForward, Volume2, VolumeX, X } from "lucide-react";
 
-import { formatClock, formatRemainingMs } from "../engine/timer";
+import { clearActiveSession } from "../engine/sessionStorage";
+import { formatClock, formatRemainingMs, type TimerState } from "../engine/timer";
 import { useIntervalTimer } from "../hooks/useIntervalTimer";
 import { useI18n } from "../i18n";
 import { PHASE_THEMES } from "../theme/phases";
@@ -15,6 +16,7 @@ import { WorkoutComplete } from "./WorkoutComplete";
 interface ActiveTimerProps {
   schedule: ScheduleDetail;
   showPace: boolean;
+  initialTimerState?: TimerState | null;
   onTogglePace: () => void;
   onExit: () => void;
 }
@@ -22,6 +24,7 @@ interface ActiveTimerProps {
 export function ActiveTimer({
   schedule,
   showPace,
+  initialTimerState = null,
   onTogglePace,
   onExit,
 }: ActiveTimerProps) {
@@ -37,7 +40,10 @@ export function ActiveTimer({
     seekSegmentTo,
     restart,
     toggleMute,
-  } = useIntervalTimer(schedule, { autoStart: true });
+  } = useIntervalTimer(schedule, {
+    autoStart: true,
+    initialState: initialTimerState,
+  });
 
   const [isScrubbingSegment, setIsScrubbingSegment] = useState(false);
   const exitDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -45,6 +51,7 @@ export function ActiveTimer({
 
   const handleExitClick = (): void => {
     if (snapshot.status === "completed" || snapshot.status === "idle") {
+      clearActiveSession();
       onExit();
       return;
     }
@@ -57,6 +64,7 @@ export function ActiveTimer({
     const choice = dialog.returnValue;
     dialog.returnValue = "";
     if (choice === "exit") {
+      clearActiveSession();
       onExit();
     }
   };

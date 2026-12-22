@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
-import { Info, Minus, RefreshCw } from "lucide-react";
+import { Info, Minus, Play, RefreshCw, X } from "lucide-react";
 
+import type { ValidatedWorkoutSession } from "../engine/sessionStorage";
 import { formatWorkPattern } from "../engine/speed";
+import { formatClock } from "../engine/timer";
 import { useI18n } from "../i18n";
 import type { ScheduleSummary } from "../types/schedule";
 import { DifficultyBadge } from "./DifficultyBadge";
@@ -12,7 +14,10 @@ interface WorkoutListProps {
   schedules: ScheduleSummary[];
   isLoading: boolean;
   error: string | null;
+  resumableSession?: ValidatedWorkoutSession | null;
   onSelect: (scheduleId: string) => void;
+  onResume?: () => void;
+  onDismissResume?: () => void;
   onRefresh: () => void;
 }
 
@@ -20,7 +25,10 @@ export function WorkoutList({
   schedules,
   isLoading,
   error,
+  resumableSession = null,
   onSelect,
+  onResume,
+  onDismissResume,
   onRefresh,
 }: WorkoutListProps) {
   const { lang, t, text } = useI18n();
@@ -125,6 +133,54 @@ export function WorkoutList({
               {t.list.emptyBodySuffix}
             </p>
           </div>
+        )}
+
+        {resumableSession && onResume && (
+          <section
+            aria-label={t.list.resumeButton}
+            className="mt-3 flex overflow-hidden rounded-2xl border border-[#232832] bg-[#13161B]"
+          >
+            <div className="w-1.5 shrink-0 bg-[#FF4D1A]" aria-hidden="true" />
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2.5 px-3.5 py-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#9299A6]">
+                  <span className="text-[#FF8562] font-semibold">
+                    {resumableSession.timerState.status === "paused"
+                      ? t.list.resumePaused
+                      : t.list.resumeInProgress}
+                  </span>
+                  <span className="tabular-nums">
+                    {formatClock(Math.floor(resumableSession.currentElapsedMs / 1000))} /{" "}
+                    {formatClock(resumableSession.totalDurationSeconds)}
+                  </span>
+                </div>
+                <p className="mt-0.5 truncate text-sm font-semibold text-[#F7F8FA]">
+                  {text(resumableSession.scheduleName)}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={onResume}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF4D1A] px-3 py-2 text-xs font-bold text-white transition active:scale-95 hover:brightness-110"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                  {t.list.resumeButton}
+                </button>
+                {onDismissResume && (
+                  <button
+                    type="button"
+                    onClick={onDismissResume}
+                    aria-label={t.list.dismissResumeAria}
+                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[#9299A6] transition active:scale-95 hover:bg-[#1D212A] hover:text-[#F7F8FA]"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </section>
         )}
 
         {sortedSchedules.length > 0 && (
