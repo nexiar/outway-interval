@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { fetchSchedule, fetchSchedules } from "./api/schedules";
 import { soundEngine } from "./audio/soundEngine";
+import { speechEngine } from "./audio/speechEngine";
 import { ActiveTimer } from "./components/ActiveTimer";
 import { WorkoutList } from "./components/WorkoutList";
 import { WorkoutPreview } from "./components/WorkoutPreview";
@@ -18,6 +19,7 @@ import {
   type ValidatedWorkoutSession,
 } from "./engine/sessionStorage";
 import type { TimerState } from "./engine/timer";
+import { useAudioMode } from "./hooks/useAudioMode";
 import { usePaceDisplay } from "./hooks/usePaceDisplay";
 import { usePwaAutoUpdate } from "./hooks/usePwaAutoUpdate";
 import { I18nProvider, useI18n } from "./i18n";
@@ -28,6 +30,7 @@ type Screen = "list" | "preview" | "active";
 function AppContent() {
   const { t } = useI18n();
   const { showPace, toggleShowPace } = usePaceDisplay();
+  const { audioMode, cycleAudioMode } = useAudioMode();
   const [screen, setScreen] = useState<Screen>("list");
   const { checkForUpdate } = usePwaAutoUpdate({ canReload: screen === "list" });
   const [schedules, setSchedules] = useState<ScheduleSummary[]>([]);
@@ -143,8 +146,11 @@ function AppContent() {
   );
 
   const handleStartWorkout = (): void => {
-    // Unlock Web Audio synchronously inside the user tap gesture (required for iOS Safari)
+    // Unlock Web Audio (and Speech Synthesis when in voice mode) synchronously inside the tap gesture
     soundEngine.unlock();
+    if (audioMode === "voice") {
+      speechEngine.unlock();
+    }
     clearActiveSession();
     setResumableSession(null);
     setResumeTimerState(null);
@@ -153,6 +159,9 @@ function AppContent() {
 
   const handleResumeSession = async (): Promise<void> => {
     soundEngine.unlock();
+    if (audioMode === "voice") {
+      speechEngine.unlock();
+    }
     const fresh = loadValidActiveSession();
     if (!fresh) {
       setResumableSession(null);
@@ -196,9 +205,11 @@ function AppContent() {
       <ActiveTimer
         schedule={effectiveSchedule}
         showPace={showPace}
+        audioMode={audioMode}
         initialTimerState={resumeTimerState}
         sliderSpeedKmh={sliderSpeedKmh}
         onTogglePace={toggleShowPace}
+        onCycleAudioMode={cycleAudioMode}
         onExit={() => {
           setResumeTimerState(null);
           setScreen("preview");
@@ -212,10 +223,12 @@ function AppContent() {
       <WorkoutPreview
         schedule={effectiveSchedule}
         showPace={showPace}
+        audioMode={audioMode}
         sliderSpeedKmh={sliderSpeedKmh}
         onChangeSliderSpeed={handleChangeSliderSpeed}
         onResetSliderSpeed={handleResetSliderSpeed}
         onTogglePace={toggleShowPace}
+        onCycleAudioMode={cycleAudioMode}
         onBack={() => setScreen("list")}
         onStart={handleStartWorkout}
       />

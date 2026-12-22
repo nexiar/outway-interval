@@ -1,11 +1,12 @@
 import { useId, useMemo } from "react";
-import { ArrowLeft, Minus, Play, Plus, RotateCcw } from "lucide-react";
+import { ArrowLeft, Minus, Play, Plus, RotateCcw, Speech, Volume2, VolumeX } from "lucide-react";
 
 import { estimateScheduleDistance, formatDistanceValue } from "../engine/distance";
 import { formatPaceFromTargetSpeed, speedKmhToPace } from "../engine/pace";
 import { roundTenth } from "../engine/paceScaling";
 import { formatSpeedNumber, parseTargetSpeed } from "../engine/speed";
 import { formatClock, summarizeSchedule } from "../engine/timer";
+import type { AudioMode } from "../hooks/useAudioMode";
 import { useI18n } from "../i18n";
 import { PHASE_THEMES } from "../theme/phases";
 import type { Phase, ScheduleDetail } from "../types/schedule";
@@ -15,10 +16,12 @@ import { PhaseBar } from "./PhaseBar";
 interface WorkoutPreviewProps {
   schedule: ScheduleDetail;
   showPace: boolean;
+  audioMode?: AudioMode;
   sliderSpeedKmh?: number | null;
   onChangeSliderSpeed?: (kmh: number) => void;
   onResetSliderSpeed?: () => void;
   onTogglePace: () => void;
+  onCycleAudioMode?: () => void;
   onBack: () => void;
   onStart: () => void;
 }
@@ -28,10 +31,12 @@ const PHASE_LEGEND: Phase[] = ["warmup", "work", "recovery", "cooldown"];
 export function WorkoutPreview({
   schedule,
   showPace,
+  audioMode = "beeps",
   sliderSpeedKmh = null,
   onChangeSliderSpeed,
   onResetSliderSpeed,
   onTogglePace,
+  onCycleAudioMode,
   onBack,
   onStart,
 }: WorkoutPreviewProps) {
@@ -138,19 +143,57 @@ export function WorkoutPreview({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onTogglePace}
-            aria-pressed={showPace}
-            aria-label={showPace ? t.preview.hidePaceAria : t.preview.showPaceAria}
-            className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-bold tracking-tight transition active:scale-95 ${
-              showPace
-                ? "border-[#FF4D1A] bg-[#FF4D1A]/15 text-[#FF8562]"
-                : "border-[#232832] bg-[#13161B] text-[#9299A6] hover:text-[#F7F8FA]"
-            }`}
-          >
-            min/km
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onTogglePace}
+              aria-pressed={showPace}
+              aria-label={showPace ? t.preview.hidePaceAria : t.preview.showPaceAria}
+              className={`shrink-0 rounded-xl border px-2.5 py-2 text-xs font-bold tracking-tight transition active:scale-95 ${
+                showPace
+                  ? "border-[#FF4D1A] bg-[#FF4D1A]/15 text-[#FF8562]"
+                  : "border-[#232832] bg-[#13161B] text-[#9299A6] hover:text-[#F7F8FA]"
+              }`}
+            >
+              min/km
+            </button>
+
+            {onCycleAudioMode && (
+              <button
+                type="button"
+                onClick={onCycleAudioMode}
+                aria-label={
+                  audioMode === "voice"
+                    ? t.audio.voiceAria
+                    : audioMode === "muted"
+                      ? t.audio.mutedAria
+                      : t.audio.beepsAria
+                }
+                className={`inline-flex min-w-[4.25rem] shrink-0 items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-bold tracking-tight transition active:scale-95 ${
+                  audioMode === "voice"
+                    ? "border-[#FF4D1A] bg-[#FF4D1A]/15 text-[#FF8562]"
+                    : audioMode === "muted"
+                      ? "border-[#232832] bg-[#13161B] text-[#6E7685] hover:text-[#9299A6]"
+                      : "border-[#232832] bg-[#13161B] text-[#9299A6] hover:text-[#F7F8FA]"
+                }`}
+              >
+                {audioMode === "voice" ? (
+                  <Speech className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : audioMode === "muted" ? (
+                  <VolumeX className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {audioMode === "voice"
+                    ? t.audio.voiceLabel
+                    : audioMode === "muted"
+                      ? t.audio.mutedLabel
+                      : t.audio.beepsLabel}
+                </span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 

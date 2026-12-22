@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import * as schedulesApi from "./api/schedules";
 import { soundEngine } from "./audio/soundEngine";
+import { speechEngine } from "./audio/speechEngine";
 import { saveActiveSession } from "./engine/sessionStorage";
 import { pauseWorkout, skipReadyCountdown } from "./engine/timer";
 import type { ScheduleDetail, ScheduleSummary } from "./types/schedule";
@@ -69,6 +70,9 @@ describe("App end-to-end workout flow", () => {
     window.localStorage.clear();
     vi.spyOn(soundEngine, "unlock").mockImplementation(() => {});
     vi.spyOn(soundEngine, "playCue").mockImplementation(() => {});
+    vi.spyOn(speechEngine, "unlock").mockImplementation(() => {});
+    vi.spyOn(speechEngine, "speak").mockImplementation(() => {});
+    vi.spyOn(speechEngine, "cancel").mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -408,5 +412,62 @@ describe("App end-to-end workout flow", () => {
     fireEvent.click(resetBtn);
     expect(window.localStorage.getItem("outway.paceSlider.norwegian_4x4")).toBeNull();
     expect(screen.getByText("9.2")).toBeInTheDocument();
+  });
+
+  it("cycles audio mode Beeps -> Voice -> Muted and speaks cues only in Voice mode", async () => {
+    vi.spyOn(schedulesApi, "fetchSchedules").mockResolvedValueOnce(sampleSummaries);
+    vi.spyOn(schedulesApi, "fetchSchedule").mockResolvedValueOnce(sampleDetail);
+
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole("heading", { name: "Fast Finish Ladder" }));
+
+    // Defaults to Beeps only
+    const audioBtn = await screen.findByRole("button", {
+      name: "Audio: Beeps only. Tap to enable voice coaching",
+    });
+    expect(audioBtn).toHaveTextContent("Beeps");
+
+    // Switch to Voice mode -> silently unlocks and persists without speaking out loud
+    fireEvent.click(audioBtn);
+    expect(speechEngine.unlock).toHaveBeenCalled();
+    expect(speechEngine.speak).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem("outway.audioMode.v1")).toBe("voice");
+    expect(screen.getByRole("button", { name: /Audio: Voice and beeps/i })).toHaveTextContent(
+      "Voice",
+    );
+
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T12:00:00.000Z"));
+
+    fireEvent.click(screen.getByRole("button", { name: /Start workout/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip countdown" }));
+    expect(speechEngine.speak).toHaveBeenCalledWith("Warmup Walk. 6 km/h", "en");
+
+    // Advance 52s -> 10-second heads-up speaks upcoming speed
+    act(() => {
+      vi.advanceTimersByTime(52_000);
+    });
+    expect(speechEngine.speak).toHaveBeenCalledWith("In 10 seconds: 12.5 km/h", "en");
+
+    // Enable min/km pace -> Segment 2 transition speaks both km/h and min/km pace
+    fireEvent.click(screen.getByRole("button", { name: "Show min/km pace" }));
+
+    // Advance 10s -> Segment 2 transition speaks new segment + speed + pace
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(speechEngine.speak).toHaveBeenCalledWith(
+      "Fartblock 1. 12.5 km/h, 4 minutes 48 seconds per kilometer",
+      "en",
+    );
+
+    // Toggle inside ActiveTimer: Voice -> Muted -> Beeps
+    fireEvent.click(screen.getByRole("button", { name: /Audio: Voice and beeps/i }));
+    expect(window.localStorage.getItem("outway.audioMode.v1")).toBe("muted");
+    expect(speechEngine.cancel).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: /Audio: Muted/i }));
+    expect(window.localStorage.getItem("outway.audioMode.v1")).toBe("beeps");
   });
 });

@@ -1,9 +1,11 @@
 import { useId, useRef, useState } from "react";
-import { FastForward, Volume2, VolumeX, X } from "lucide-react";
+import { FastForward, Speech, Volume2, VolumeX, X } from "lucide-react";
 
+import { speechEngine } from "../audio/speechEngine";
 import { estimateElapsedDistanceKm, formatLiveDistance } from "../engine/distance";
 import { clearActiveSession } from "../engine/sessionStorage";
 import { formatClock, formatRemainingMs, type TimerState } from "../engine/timer";
+import type { AudioMode } from "../hooks/useAudioMode";
 import { useIntervalTimer } from "../hooks/useIntervalTimer";
 import { useI18n } from "../i18n";
 import { PHASE_THEMES } from "../theme/phases";
@@ -17,18 +19,22 @@ import { WorkoutComplete } from "./WorkoutComplete";
 interface ActiveTimerProps {
   schedule: ScheduleDetail;
   showPace: boolean;
+  audioMode?: AudioMode;
   initialTimerState?: TimerState | null;
   sliderSpeedKmh?: number | null;
   onTogglePace: () => void;
+  onCycleAudioMode?: () => void;
   onExit: () => void;
 }
 
 export function ActiveTimer({
   schedule,
   showPace,
+  audioMode,
   initialTimerState = null,
   sliderSpeedKmh = null,
   onTogglePace,
+  onCycleAudioMode,
   onExit,
 }: ActiveTimerProps) {
   const { lang, t, text } = useI18n();
@@ -47,7 +53,14 @@ export function ActiveTimer({
     autoStart: true,
     initialState: initialTimerState,
     sliderSpeedKmh,
+    voiceEnabled: audioMode === "voice",
+    showPace,
+    lang,
+    resolveText: text,
   });
+
+  const effectiveAudioMode: AudioMode = audioMode ?? (isMuted ? "muted" : "beeps");
+  const handleAudioClick = onCycleAudioMode ?? toggleMute;
 
   const [isScrubbingSegment, setIsScrubbingSegment] = useState(false);
   const exitDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -55,6 +68,7 @@ export function ActiveTimer({
 
   const handleExitClick = (): void => {
     if (snapshot.status === "completed" || snapshot.status === "idle") {
+      speechEngine.cancel();
       clearActiveSession();
       onExit();
       return;
@@ -68,6 +82,7 @@ export function ActiveTimer({
     const choice = dialog.returnValue;
     dialog.returnValue = "";
     if (choice === "exit") {
+      speechEngine.cancel();
       clearActiveSession();
       onExit();
     }
@@ -152,12 +167,24 @@ export function ActiveTimer({
 
               <button
                 type="button"
-                onClick={toggleMute}
-                aria-label={isMuted ? t.timer.unmuteAria : t.timer.muteAria}
-                aria-pressed={isMuted}
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-black/25 text-white transition active:scale-95 hover:bg-black/40"
+                onClick={handleAudioClick}
+                aria-label={
+                  effectiveAudioMode === "voice"
+                    ? t.audio.voiceAria
+                    : effectiveAudioMode === "muted"
+                      ? t.audio.mutedAria
+                      : t.audio.beepsAria
+                }
+                aria-pressed={effectiveAudioMode === "voice"}
+                className={`flex h-10 w-10 items-center justify-center rounded-xl transition active:scale-95 ${
+                  effectiveAudioMode === "voice"
+                    ? "bg-white text-[#0A0B0D]"
+                    : "bg-black/25 text-white hover:bg-black/40"
+                }`}
               >
-                {isMuted ? (
+                {effectiveAudioMode === "voice" ? (
+                  <Speech className="h-5 w-5" aria-hidden="true" />
+                ) : effectiveAudioMode === "muted" ? (
                   <VolumeX className="h-5 w-5 text-white/60" aria-hidden="true" />
                 ) : (
                   <Volume2 className="h-5 w-5" aria-hidden="true" />

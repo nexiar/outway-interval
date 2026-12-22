@@ -6,6 +6,14 @@ export const sv: Translations = {
     switchToSv: "Byt språk till svenska",
     switchToEn: "Byt språk till engelska",
   },
+  audio: {
+    beepsLabel: "Pip",
+    voiceLabel: "Röst",
+    mutedLabel: "Tyst",
+    beepsAria: "Ljud: Endast pip. Tryck för röstcoachning",
+    voiceAria: "Ljud: Röst och pip. Tryck för ljudlöst",
+    mutedAria: "Ljud: Ljudlöst. Tryck för endast pip",
+  },
   phases: {
     warmup: "Uppvärmning",
     work: "Arbete",

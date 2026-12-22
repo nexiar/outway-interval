@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { soundEngine } from "../audio/soundEngine";
+import { detectSpeechAnnouncement, speechEngine } from "../audio/speechEngine";
 import {
   clearActiveSession,
   isPersistableTimerState,
@@ -21,6 +22,7 @@ import {
   type TimerSnapshot,
   type TimerState,
 } from "../engine/timer";
+import type { Language, LocalizedText } from "../i18n/en";
 import type { ScheduleDetail } from "../types/schedule";
 import { useWakeLock, type WakeLockState } from "./useWakeLock";
 
@@ -75,7 +77,20 @@ export interface UseIntervalTimerOptions {
   persistSession?: boolean;
   /** Optional custom target interval speed (km/h) to persist alongside the active session. */
   sliderSpeedKmh?: number | null;
+  /** Speak segment/speed announcements via Web Speech API (default false — beeps only). */
+  voiceEnabled?: boolean;
+  /** Include min/km pace in spoken announcements when true. */
+  showPace?: boolean;
+  /** Active UI language for spoken cues (defaults to "en"). */
+  lang?: Language;
+  /** Resolver for LocalizedText values when building spoken cues. */
+  resolveText?: (value: LocalizedText | null | undefined) => string;
 }
+
+const defaultResolveText = (value: LocalizedText | null | undefined): string => {
+  if (!value) return "";
+  return typeof value === "string" ? value : value.en || value.sv;
+};
 
 export function useIntervalTimer(
   schedule: ScheduleDetail,
@@ -85,6 +100,19 @@ export function useIntervalTimer(
   const initialState = options?.initialState ?? null;
   const persistSession = options?.persistSession ?? true;
   const sliderSpeedKmh = options?.sliderSpeedKmh ?? null;
+  const voiceEnabled = options?.voiceEnabled ?? false;
+  const showPace = options?.showPace ?? false;
+  const lang = options?.lang ?? "en";
+  const resolveText = options?.resolveText ?? defaultResolveText;
+
+  const voiceEnabledRef = useRef(voiceEnabled);
+  voiceEnabledRef.current = voiceEnabled;
+  const showPaceRef = useRef(showPace);
+  showPaceRef.current = showPace;
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const resolveTextRef = useRef(resolveText);
+  resolveTextRef.current = resolveText;
 
   const [timerState, setTimerState] = useState<TimerState>(() => {
     const now = Date.now();
@@ -151,6 +179,19 @@ export function useIntervalTimer(
         soundEngine.playCue(cue);
       }
 
+      if (voiceEnabledRef.current) {
+        const phrase = detectSpeechAnnouncement(
+          lastSnapshotRef.current,
+          nextSnapshot,
+          langRef.current,
+          resolveTextRef.current,
+          showPaceRef.current,
+        );
+        if (phrase) {
+          speechEngine.speak(phrase, langRef.current);
+        }
+      }
+
       lastSnapshotRef.current = nextSnapshot;
       if (nextState.status !== stateRef.current.status) {
         stateRef.current = nextState;
@@ -193,6 +234,20 @@ export function useIntervalTimer(
         for (const cue of cues) {
           soundEngine.playCue(cue);
         }
+        if (voiceEnabledRef.current) {
+          const phrase = detectSpeechAnnouncement(
+            lastSnapshotRef.current,
+            evaluatedSnapshot,
+            langRef.current,
+            resolveTextRef.current,
+            showPaceRef.current,
+          );
+          if (phrase) {
+            speechEngine.speak(phrase, langRef.current);
+          }
+        }
+      } else {
+        speechEngine.cancel();
       }
       stateRef.current = evaluatedState;
       lastSnapshotRef.current = evaluatedSnapshot;
@@ -205,12 +260,18 @@ export function useIntervalTimer(
 
   const start = useCallback(() => {
     soundEngine.unlock();
+    if (voiceEnabledRef.current) {
+      speechEngine.unlock();
+    }
     lastSnapshotRef.current = null;
     commitState(startWorkout(Date.now()), true);
   }, [commitState]);
 
   const skipReady = useCallback(() => {
     soundEngine.unlock();
+    if (voiceEnabledRef.current) {
+      speechEngine.unlock();
+    }
     commitState(skipReadyCountdown(Date.now()), true);
   }, [commitState]);
 

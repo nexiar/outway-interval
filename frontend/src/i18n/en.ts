@@ -8,6 +8,14 @@ export const en = {
     switchToSv: "Switch language to Swedish",
     switchToEn: "Switch language to English",
   },
+  audio: {
+    beepsLabel: "Beeps",
+    voiceLabel: "Voice",
+    mutedLabel: "Muted",
+    beepsAria: "Audio: Beeps only. Tap to enable voice coaching",
+    voiceAria: "Audio: Voice and beeps. Tap to mute",
+    mutedAria: "Audio: Muted. Tap for beeps only",
+  },
   phases: {
     warmup: "Warmup",
     work: "Work",
