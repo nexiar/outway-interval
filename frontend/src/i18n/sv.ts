@@ -50,6 +50,10 @@ export const sv: Translations = {
     hidePaceAria: "Dölj min/km-tempo",
     intensityOverviewAria: "Intensitetsöversikt",
     workoutSegmentsAria: "Passets segment",
+    intervalSpeed: "Intervallfart",
+    resetSpeed: (formatted: string) => `Återställ ${formatted}`,
+    decreaseSpeedAria: "Sänk intervallfart med 0,1 km/h",
+    increaseSpeedAria: "Öka intervallfart med 0,1 km/h",
     startWorkout: "Starta pass",
   },
   timer: {

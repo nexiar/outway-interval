@@ -119,6 +119,56 @@ class TestScheduleModels:
                 }
             )
 
+    def test_validates_pace_slider_bounds(self) -> None:
+        valid = ScheduleFile.model_validate(
+            {
+                "id": "slider_ok",
+                "name": "Slider OK",
+                "pace_slider": {
+                    "min_kmh": 10.0,
+                    "max_kmh": 20.0,
+                    "step_kmh": 0.1,
+                    "default_kmh": 14.0,
+                },
+                "segments": [_valid_segment(scale_role="work")],
+            }
+        )
+        assert valid.pace_slider is not None
+        assert valid.pace_slider.default_kmh == 14.0
+        assert valid.segments[0].scale_role == "work"
+
+        # default outside [min, max] must fail
+        with pytest.raises(ValidationError):
+            ScheduleFile.model_validate(
+                {
+                    "id": "slider_bad_default",
+                    "name": "Bad Default",
+                    "pace_slider": {
+                        "min_kmh": 10.0,
+                        "max_kmh": 20.0,
+                        "step_kmh": 0.1,
+                        "default_kmh": 21.0,
+                    },
+                    "segments": [_valid_segment()],
+                }
+            )
+
+        # min >= max must fail
+        with pytest.raises(ValidationError):
+            ScheduleFile.model_validate(
+                {
+                    "id": "slider_bad_range",
+                    "name": "Bad Range",
+                    "pace_slider": {
+                        "min_kmh": 15.0,
+                        "max_kmh": 14.0,
+                        "step_kmh": 0.1,
+                        "default_kmh": 14.5,
+                    },
+                    "segments": [_valid_segment()],
+                }
+            )
+
     @pytest.mark.parametrize(
         "overrides",
         [

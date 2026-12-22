@@ -42,7 +42,7 @@ export function SpeedReadout({
     ? "text-[clamp(2.85rem,13vw,3.75rem)]"
     : "text-[clamp(3.35rem,15.5vw,4.35rem)]";
 
-  const padClass = compact ? "px-4 pt-3 pb-3.5" : "px-5 pt-3.5 pb-4";
+  const padClass = compact ? "px-4 pt-3 pb-2.5" : "px-5 pt-3.5 pb-3";
 
   return (
     <div
@@ -52,16 +52,11 @@ export function SpeedReadout({
     >
       {/* Dominant Speed Column */}
       <div className={`flex min-w-0 flex-col items-center justify-between text-center ${padClass}`}>
-        <div className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5">
-          <span className="text-xs font-medium text-white/75">
-            {speedLabel ?? t.timer.speedLabel}
-          </span>
-          {pace && (
-            <span className="text-xs font-semibold tabular-nums text-white/85">{pace}</span>
-          )}
-        </div>
+        <span className="text-xs font-medium text-white/75">
+          {speedLabel ?? t.timer.speedLabel}
+        </span>
 
-        <div className="mt-2.5 flex items-baseline justify-center gap-1.5">
+        <div className="mt-2 flex items-baseline justify-center gap-1.5">
           <span
             className={`font-display-num font-bold leading-none text-white ${speedNumClass}`}
           >
@@ -72,6 +67,11 @@ export function SpeedReadout({
               {parsed.speedUnit}
             </span>
           )}
+        </div>
+
+        {/* Fixed-height pace slot so toggling min/km causes zero layout shift */}
+        <div className="mt-1.5 h-4 whitespace-nowrap text-xs font-semibold leading-4 tabular-nums text-white/85">
+          {pace ?? ""}
         </div>
       </div>
 
@@ -88,7 +88,7 @@ export function SpeedReadout({
             {t.timer.inclineLabel}
           </span>
 
-          <div className="mt-2.5 flex items-baseline justify-center gap-0.5">
+          <div className="mt-2 flex items-baseline justify-center gap-0.5">
             <span
               className={`font-display-num font-bold leading-none ${inclineNumClass} ${
                 isSteep ? "text-amber-300" : "text-white/85"
@@ -104,6 +104,8 @@ export function SpeedReadout({
               %
             </span>
           </div>
+
+          <div className="mt-1.5 h-4" aria-hidden="true" />
         </div>
       )}
     </div>

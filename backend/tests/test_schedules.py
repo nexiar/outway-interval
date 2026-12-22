@@ -271,6 +271,11 @@ class TestSeedNorwegian4x4:
 
         assert schedule is not None
         assert schedule.id == "norwegian_4x4"
+        assert schedule.pace_slider is not None
+        assert schedule.pace_slider.min_kmh == 10.0
+        assert schedule.pace_slider.max_kmh == 20.0
+        assert schedule.pace_slider.step_kmh == 0.1
+        assert schedule.pace_slider.default_kmh == 14.0
         assert schedule.segment_count == 12
         assert schedule.total_duration_seconds == 45 * 60  # 2700 seconds = 45:00
 

@@ -49,7 +49,11 @@ export function UpNextBanner({
   const nextName = text(nextSegment.name);
   const nextRawSpeed = text(nextSegment.target_speed);
   const nextSpeed = parseTargetSpeed(nextRawSpeed);
-  const nextPace = showPace ? formatPaceFromTargetSpeed(nextRawSpeed) : null;
+  const rawNextPace = formatPaceFromTargetSpeed(nextRawSpeed);
+  const nextPace = showPace ? rawNextPace : null;
+  const isDualPace =
+    rawNextPace !== null && (rawNextPace.includes("/") || rawNextPace.includes("–"));
+  const rightColMinWidth = isDualPace ? "min-w-[9rem]" : "min-w-[6.5rem]";
   const isSteep = nextSpeed.inclineNumeric !== null && nextSpeed.inclineNumeric >= 2;
 
   return (
@@ -72,7 +76,7 @@ export function UpNextBanner({
         </p>
       </div>
 
-      <div className="shrink-0 text-right">
+      <div className={`shrink-0 text-right ${rightColMinWidth}`}>
         <p className="font-display-num text-2xl sm:text-3xl font-bold leading-none text-white">
           {nextSpeed.speedValue}
           {nextSpeed.speedUnit && (
@@ -81,13 +85,13 @@ export function UpNextBanner({
             </span>
           )}
         </p>
-        <p className="mt-0.5 flex items-center justify-end gap-1.5 text-[11px] tabular-nums text-white/75">
+        <p className="mt-0.5 flex h-4 items-center justify-end gap-1.5 whitespace-nowrap text-[11px] leading-4 tabular-nums text-white/75">
+          {nextPace && <span>{nextPace}</span>}
           {nextSpeed.inclineValue !== null && (
             <span className={isSteep ? "font-bold text-amber-300" : ""}>
               {nextSpeed.inclineValue}%
             </span>
           )}
-          {nextPace && <span>{nextPace}</span>}
         </p>
       </div>
     </div>

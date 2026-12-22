@@ -9,6 +9,12 @@
     "sv": "45 min klassiskt VO2max-pass: 12 min progressiv uppvärmning, 4 × 4 min hårda intervaller i 14,0 km/h (1% lutning) med 3 min aktiv joggvila (9,2 km/h) och 8 min nedvarvning."
   },
   "difficulty": 9,
+  "pace_slider": {
+    "min_kmh": 10.0,
+    "max_kmh": 20.0,
+    "step_kmh": 0.1,
+    "default_kmh": 14.0
+  },
   "segments": [
     {
       "name": {
@@ -21,6 +27,7 @@
         "sv": "6,0 km/h · 1% lutning"
       },
       "phase": "warmup",
+      "scale_role": "fixed",
       "notes": {
         "en": "Easy start — wake up your legs and find tall posture",
         "sv": "Lugn start — väck benen och hitta bra hållning"
@@ -37,6 +44,7 @@
         "sv": "10,0 km/h · 1% lutning"
       },
       "phase": "warmup",
+      "scale_role": "easy_jog",
       "notes": {
         "en": "Relaxed stride and steady breathing",
         "sv": "Avslappnat steg och jämn andning"
@@ -53,6 +61,7 @@
         "sv": "11,5 km/h · 1% lutning"
       },
       "phase": "warmup",
+      "scale_role": "warmup_build",
       "notes": {
         "en": "Lift heart rate (~75–78%) so you reach target zone quickly in interval 1",
         "sv": "Väck pulsen (~75–78 %) så du snabbt når rätt zon i första intervallen"
@@ -69,6 +78,7 @@
         "sv": "14,0 km/h · 1% lutning"
       },
       "phase": "work",
+      "scale_role": "work",
       "notes": {
         "en": "Steady strong pace (settle into 85–95% HRmax after ~1.5–2 min)",
         "sv": "Jämn stark fart (sikta in i 85–95 % av maxpuls efter ca 1,5–2 min)"
@@ -85,6 +95,7 @@
         "sv": "9,2 km/h · 1% lutning"
       },
       "phase": "recovery",
+      "scale_role": "recovery_jog",
       "notes": {
         "en": "Keep jogging (~70–75% HRmax) to flush out the legs",
         "sv": "Håll igång joggen (~70–75 % av maxpuls) för att skölja ur benen"
@@ -101,6 +112,7 @@
         "sv": "14,0 km/h · 1% lutning"
       },
       "phase": "work",
+      "scale_role": "work",
       "notes": {
         "en": "Same pace — heart rate naturally climbs right into the sweet spot (88–92%)",
         "sv": "Samma fart — nu kliver pulsen naturligt upp mitt i sweet spot (88–92 %)"
@@ -117,6 +129,7 @@
         "sv": "9,2 km/h · 1% lutning"
       },
       "phase": "recovery",
+      "scale_role": "recovery_jog",
       "notes": {
         "en": "Drop your shoulders and let heart rate settle before interval 3",
         "sv": "Slappna av i axlarna och låt pulsen sjunka inför tredje intervallen"
@@ -133,6 +146,7 @@
         "sv": "14,0 km/h · 1% lutning"
       },
       "phase": "work",
+      "scale_role": "work",
       "notes": {
         "en": "Key interval — hold tall posture and drive actively with your arms",
         "sv": "Nyckelintervallen — håll hållningen och jobba aktivt med armarna"
@@ -149,6 +163,7 @@
         "sv": "9,2 km/h · 1% lutning"
       },
       "phase": "recovery",
+      "scale_role": "recovery_jog",
       "notes": {
         "en": "Final recovery — calm your breathing and gear up for the finish",
         "sv": "Sista vilan — lugna andningen och ladda för finalen"
@@ -165,6 +180,7 @@
         "sv": "14,0 km/h · 1% lutning"
       },
       "phase": "work",
+      "scale_role": "work",
       "notes": {
         "en": "Final four minutes — hold pace all the way without redlining past 95%",
         "sv": "Sista fyra minuterna — håll farten hela vägen utan att passera 95 %"
@@ -181,6 +197,7 @@
         "sv": "9,2 km/h · 1% lutning"
       },
       "phase": "cooldown",
+      "scale_role": "cooldown_jog",
       "notes": {
         "en": "Great work! Drop the pace and let heart rate come down smoothly",
         "sv": "Snyggt jobbat! Släpp tempot och låt pulsen sjunka kontrollerat"
@@ -197,6 +214,7 @@
         "sv": "5,8 km/h · 1% lutning"
       },
       "phase": "cooldown",
+      "scale_role": "fixed",
       "notes": {
         "en": "Relaxed walk and calm breathing",
         "sv": "Avslappnad gång och lugn andning"

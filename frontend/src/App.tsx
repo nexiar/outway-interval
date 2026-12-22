@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { fetchSchedule, fetchSchedules } from "./api/schedules";
 import { soundEngine } from "./audio/soundEngine";
 import { ActiveTimer } from "./components/ActiveTimer";
 import { WorkoutList } from "./components/WorkoutList";
 import { WorkoutPreview } from "./components/WorkoutPreview";
+import {
+  clearSavedPaceSlider,
+  loadSavedPaceSlider,
+  savePaceSlider,
+  scaleScheduleDetail,
+} from "./engine/paceScaling";
 import {
   clearActiveSession,
   loadValidActiveSession,
@@ -30,6 +36,7 @@ function AppContent() {
   const [listError, setListError] = useState<string | null>(null);
 
   const [selectedSchedule, setSelectedSchedule] = useState<ScheduleDetail | null>(null);
+  const [sliderSpeedKmh, setSliderSpeedKmh] = useState<number | null>(null);
   const [resumeTimerState, setResumeTimerState] = useState<TimerState | null>(null);
   const [resumableSession, setResumableSession] = useState<ValidatedWorkoutSession | null>(() =>
     loadValidActiveSession(),
@@ -103,6 +110,9 @@ function AppContent() {
     try {
       const detail = await fetchSchedule(scheduleId);
       setSelectedSchedule(detail);
+      setSliderSpeedKmh(
+        detail.pace_slider ? loadSavedPaceSlider(detail.id, detail.pace_slider) : null,
+      );
       setResumeTimerState(null);
       setScreen("preview");
     } catch (err) {
@@ -111,6 +121,26 @@ function AppContent() {
       setIsLoadingDetail(false);
     }
   };
+
+  const handleChangeSliderSpeed = useCallback(
+    (nextKmh: number) => {
+      if (!selectedSchedule?.pace_slider) return;
+      const saved = savePaceSlider(selectedSchedule.id, nextKmh, selectedSchedule.pace_slider);
+      setSliderSpeedKmh(saved);
+    },
+    [selectedSchedule],
+  );
+
+  const handleResetSliderSpeed = useCallback(() => {
+    if (!selectedSchedule?.pace_slider) return;
+    clearSavedPaceSlider(selectedSchedule.id);
+    setSliderSpeedKmh(selectedSchedule.pace_slider.default_kmh);
+  }, [selectedSchedule]);
+
+  const effectiveSchedule = useMemo(
+    () => (selectedSchedule ? scaleScheduleDetail(selectedSchedule, sliderSpeedKmh) : null),
+    [selectedSchedule, sliderSpeedKmh],
+  );
 
   const handleStartWorkout = (): void => {
     // Unlock Web Audio synchronously inside the user tap gesture (required for iOS Safari)
@@ -139,6 +169,13 @@ function AppContent() {
         return;
       }
       setSelectedSchedule(detail);
+      setSliderSpeedKmh(
+        fresh.sliderSpeedKmh != null
+          ? fresh.sliderSpeedKmh
+          : detail.pace_slider
+            ? loadSavedPaceSlider(detail.id, detail.pace_slider)
+            : null,
+      );
       setResumeTimerState(fresh.timerState);
       setResumableSession(null);
       setScreen("active");
@@ -154,12 +191,13 @@ function AppContent() {
     setResumableSession(null);
   };
 
-  if (screen === "active" && selectedSchedule) {
+  if (screen === "active" && effectiveSchedule) {
     return (
       <ActiveTimer
-        schedule={selectedSchedule}
+        schedule={effectiveSchedule}
         showPace={showPace}
         initialTimerState={resumeTimerState}
+        sliderSpeedKmh={sliderSpeedKmh}
         onTogglePace={toggleShowPace}
         onExit={() => {
           setResumeTimerState(null);
@@ -169,11 +207,14 @@ function AppContent() {
     );
   }
 
-  if (screen === "preview" && selectedSchedule) {
+  if (screen === "preview" && effectiveSchedule) {
     return (
       <WorkoutPreview
-        schedule={selectedSchedule}
+        schedule={effectiveSchedule}
         showPace={showPace}
+        sliderSpeedKmh={sliderSpeedKmh}
+        onChangeSliderSpeed={handleChangeSliderSpeed}
+        onResetSliderSpeed={handleResetSliderSpeed}
         onTogglePace={toggleShowPace}
         onBack={() => setScreen("list")}
         onStart={handleStartWorkout}

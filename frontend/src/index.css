@@ -172,5 +172,49 @@ dialog::backdrop {
   }
 }
 
+/* Tactile Track Split-Board speed range slider */
+.pace-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.pace-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #ff4d1a;
+  border: 2px solid #f7f8fa;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+}
+
+.pace-range-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #ff4d1a;
+  border: 2px solid #f7f8fa;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+}
+
+.pace-range-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px rgb(255 77 26 / 0.35),
+    0 2px 8px rgb(0 0 0 / 0.5);
+}
+
+.pace-range-slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px rgb(255 77 26 / 0.35),
+    0 2px 8px rgb(0 0 0 / 0.5);
+}
+
 
 

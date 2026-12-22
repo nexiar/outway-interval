@@ -15,6 +15,7 @@ export interface PersistedWorkoutSession {
   segmentCount: number;
   timerState: TimerState;
   savedAtMs: number;
+  sliderSpeedKmh?: number | null;
 }
 
 export interface ValidatedWorkoutSession extends PersistedWorkoutSession {
@@ -55,6 +56,7 @@ export function saveActiveSession(
   schedule: ScheduleDetail,
   timerState: TimerState,
   nowMs: number = Date.now(),
+  sliderSpeedKmh?: number | null,
 ): void {
   if (!isPersistableTimerState(timerState)) {
     return;
@@ -68,6 +70,7 @@ export function saveActiveSession(
     segmentCount: schedule.segment_count,
     timerState,
     savedAtMs: nowMs,
+    ...(sliderSpeedKmh != null && Number.isFinite(sliderSpeedKmh) ? { sliderSpeedKmh } : {}),
   };
 
   try {

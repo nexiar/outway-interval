@@ -310,4 +310,98 @@ describe("App end-to-end workout flow", () => {
     expect(screen.queryByText("In progress")).not.toBeInTheDocument();
     expect(window.localStorage.getItem("outway.activeSession.v1")).toBeNull();
   });
+
+  it("scales speeds live with the pre-start slider, persists to localStorage, and carries into ActiveTimer", async () => {
+    const fourByFourSummary: ScheduleSummary[] = [
+      {
+        id: "norwegian_4x4",
+        name: { en: "Norwegian 4×4", sv: "Norska 4×4" },
+        description: { en: "VO2max intervals", sv: "VO2max-intervaller" },
+        difficulty: 9,
+        total_duration_seconds: 600,
+        segment_count: 3,
+        phase_slices: [
+          { phase: "warmup", duration_seconds: 120 },
+          { phase: "work", duration_seconds: 240 },
+          { phase: "cooldown", duration_seconds: 240 },
+        ],
+      },
+    ];
+    const fourByFourDetail: ScheduleDetail = {
+      id: "norwegian_4x4",
+      name: { en: "Norwegian 4×4", sv: "Norska 4×4" },
+      description: { en: "VO2max intervals", sv: "VO2max-intervaller" },
+      difficulty: 9,
+      pace_slider: { min_kmh: 10.0, max_kmh: 20.0, step_kmh: 0.1, default_kmh: 14.0 },
+      total_duration_seconds: 600,
+      segment_count: 3,
+      segments: [
+        {
+          index: 0,
+          name: { en: "Warmup Walk", sv: "Uppvärmningsgång" },
+          duration_seconds: 120,
+          target_speed: { en: "6.0 km/h · 1% incline", sv: "6,0 km/h · 1% lutning" },
+          phase: "warmup",
+          scale_role: "fixed",
+          start_seconds: 0,
+          end_seconds: 120,
+        },
+        {
+          index: 1,
+          name: { en: "Interval 1 of 4", sv: "Intervall 1 av 4" },
+          duration_seconds: 240,
+          target_speed: { en: "14.0 km/h · 1% incline", sv: "14,0 km/h · 1% lutning" },
+          phase: "work",
+          scale_role: "work",
+          start_seconds: 120,
+          end_seconds: 360,
+        },
+        {
+          index: 2,
+          name: { en: "Cooldown Jog", sv: "Nedvarvningsjogg" },
+          duration_seconds: 240,
+          target_speed: { en: "9.2 km/h · 1% incline", sv: "9,2 km/h · 1% lutning" },
+          phase: "cooldown",
+          scale_role: "cooldown_jog",
+          start_seconds: 360,
+          end_seconds: 600,
+        },
+      ],
+    };
+
+    vi.spyOn(schedulesApi, "fetchSchedules").mockResolvedValueOnce(fourByFourSummary);
+    vi.spyOn(schedulesApi, "fetchSchedule").mockResolvedValueOnce(fourByFourDetail);
+
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole("heading", { name: "Norwegian 4×4" }));
+    const slider = await screen.findByRole("slider", { name: "Interval speed" });
+    expect(slider).toHaveValue("14");
+
+    // Adjust slider to 16.0 km/h -> work becomes 16.0, cooldown gently moves 9.2 -> 9.5, walk stays 6.0
+    fireEvent.change(slider, { target: { value: "16" } });
+    expect(window.localStorage.getItem("outway.paceSlider.norwegian_4x4")).toBe("16.0");
+    expect(screen.getAllByText(/16\.0/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("9.5")).toBeInTheDocument();
+    expect(screen.getByText("6.0")).toBeInTheDocument();
+
+    // Start workout -> scaled 16.0 km/h carries into ActiveTimer when skipping to Interval 1
+    fireEvent.click(screen.getByRole("button", { name: /Start workout/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip countdown" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next segment" }));
+    expect(screen.getByRole("heading", { name: "Interval 1 of 4" })).toBeInTheDocument();
+    expect(screen.getByText("16.0")).toBeInTheDocument();
+
+    // Exit back to preview and reset slider back to 14.0
+    fireEvent.click(screen.getByRole("button", { name: "Exit workout" }));
+    const dialogEl = screen.getByRole("dialog") as HTMLDialogElement;
+    act(() => {
+      dialogEl.close("exit");
+    });
+
+    const resetBtn = await screen.findByRole("button", { name: /Reset 14\.0/i });
+    fireEvent.click(resetBtn);
+    expect(window.localStorage.getItem("outway.paceSlider.norwegian_4x4")).toBeNull();
+    expect(screen.getByText("9.2")).toBeInTheDocument();
+  });
 });

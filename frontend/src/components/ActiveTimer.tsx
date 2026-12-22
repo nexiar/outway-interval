@@ -17,6 +17,7 @@ interface ActiveTimerProps {
   schedule: ScheduleDetail;
   showPace: boolean;
   initialTimerState?: TimerState | null;
+  sliderSpeedKmh?: number | null;
   onTogglePace: () => void;
   onExit: () => void;
 }
@@ -25,6 +26,7 @@ export function ActiveTimer({
   schedule,
   showPace,
   initialTimerState = null,
+  sliderSpeedKmh = null,
   onTogglePace,
   onExit,
 }: ActiveTimerProps) {
@@ -43,6 +45,7 @@ export function ActiveTimer({
   } = useIntervalTimer(schedule, {
     autoStart: true,
     initialState: initialTimerState,
+    sliderSpeedKmh,
   });
 
   const [isScrubbingSegment, setIsScrubbingSegment] = useState(false);

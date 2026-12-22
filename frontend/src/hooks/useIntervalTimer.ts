@@ -73,6 +73,8 @@ export interface UseIntervalTimerOptions {
   initialState?: TimerState | null;
   /** Persist active running/paused progress to localStorage (default true). */
   persistSession?: boolean;
+  /** Optional custom target interval speed (km/h) to persist alongside the active session. */
+  sliderSpeedKmh?: number | null;
 }
 
 export function useIntervalTimer(
@@ -82,6 +84,7 @@ export function useIntervalTimer(
   const autoStart = options?.autoStart ?? false;
   const initialState = options?.initialState ?? null;
   const persistSession = options?.persistSession ?? true;
+  const sliderSpeedKmh = options?.sliderSpeedKmh ?? null;
 
   const [timerState, setTimerState] = useState<TimerState>(() => {
     const now = Date.now();
@@ -108,9 +111,9 @@ export function useIntervalTimer(
     if (timerState.status === "completed") {
       clearActiveSession();
     } else if (isPersistableTimerState(timerState)) {
-      saveActiveSession(schedule, timerState);
+      saveActiveSession(schedule, timerState, Date.now(), sliderSpeedKmh);
     }
-  }, [persistSession, schedule, timerState]);
+  }, [persistSession, schedule, sliderSpeedKmh, timerState]);
 
   // Reset only when switching to a different schedule (not on StrictMode remount)
   useEffect(() => {

@@ -1,7 +1,8 @@
-import { useMemo } from "react";
-import { ArrowLeft, Play } from "lucide-react";
+import { useId, useMemo } from "react";
+import { ArrowLeft, Minus, Play, Plus, RotateCcw } from "lucide-react";
 
-import { formatPaceFromTargetSpeed } from "../engine/pace";
+import { formatPaceFromTargetSpeed, speedKmhToPace } from "../engine/pace";
+import { roundTenth } from "../engine/paceScaling";
 import { formatSpeedNumber, parseTargetSpeed } from "../engine/speed";
 import { formatClock, summarizeSchedule } from "../engine/timer";
 import { useI18n } from "../i18n";
@@ -13,6 +14,9 @@ import { PhaseBar } from "./PhaseBar";
 interface WorkoutPreviewProps {
   schedule: ScheduleDetail;
   showPace: boolean;
+  sliderSpeedKmh?: number | null;
+  onChangeSliderSpeed?: (kmh: number) => void;
+  onResetSliderSpeed?: () => void;
   onTogglePace: () => void;
   onBack: () => void;
   onStart: () => void;
@@ -23,11 +27,15 @@ const PHASE_LEGEND: Phase[] = ["warmup", "work", "recovery", "cooldown"];
 export function WorkoutPreview({
   schedule,
   showPace,
+  sliderSpeedKmh = null,
+  onChangeSliderSpeed,
+  onResetSliderSpeed,
   onTogglePace,
   onBack,
   onStart,
 }: WorkoutPreviewProps) {
   const { lang, t, text } = useI18n();
+  const sliderId = useId();
   const scheduleName = text(schedule.name);
   const scheduleDescription = text(schedule.description);
   const stats = useMemo(() => summarizeSchedule(schedule), [schedule]);
@@ -71,6 +79,24 @@ export function WorkoutPreview({
     phase: seg.phase,
     duration_seconds: seg.duration_seconds,
   }));
+
+  const paceSlider = schedule.pace_slider ?? null;
+  const showSpeedSlider =
+    paceSlider !== null && sliderSpeedKmh !== null && onChangeSliderSpeed !== undefined;
+  const sliderPct =
+    showSpeedSlider && paceSlider.max_kmh > paceSlider.min_kmh
+      ? Math.min(
+          100,
+          Math.max(
+            0,
+            ((sliderSpeedKmh - paceSlider.min_kmh) / (paceSlider.max_kmh - paceSlider.min_kmh)) *
+              100,
+          ),
+        )
+      : 0;
+  const isCustomSliderSpeed =
+    showSpeedSlider && Math.abs(sliderSpeedKmh - paceSlider.default_kmh) >= 0.05;
+  const sliderPace = showSpeedSlider && showPace ? speedKmhToPace(sliderSpeedKmh) : null;
 
   return (
     <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col overflow-hidden relative bg-[#0A0B0D] text-[#F7F8FA]">
@@ -193,6 +219,89 @@ export function WorkoutPreview({
           {scheduleDescription && (
             <p className="pt-1 text-xs leading-relaxed text-[#B4BAC6]">{scheduleDescription}</p>
           )}
+
+          {showSpeedSlider && (
+            <div className="rounded-xl border border-[#232832] bg-[#13161B] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor={sliderId} className="text-xs font-medium text-[#9299A6]">
+                  {t.preview.intervalSpeed}
+                </label>
+                {onResetSliderSpeed && (
+                  <button
+                    type="button"
+                    onClick={onResetSliderSpeed}
+                    disabled={!isCustomSliderSpeed}
+                    aria-hidden={!isCustomSliderSpeed}
+                    tabIndex={isCustomSliderSpeed ? 0 : -1}
+                    className={`inline-flex items-center gap-1 rounded-lg border border-[#232832] bg-[#0A0B0D] px-2 py-1 text-[11px] font-semibold text-[#B4BAC6] transition active:scale-95 hover:border-[#343B49] hover:text-[#F7F8FA] ${
+                      isCustomSliderSpeed ? "opacity-100" : "invisible pointer-events-none opacity-0"
+                    }`}
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    {t.preview.resetSpeed(formatSpeedNumber(paceSlider.default_kmh, lang))}
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-baseline gap-2">
+                <span className="font-display-num text-3xl font-bold leading-none text-[#F7F8FA]">
+                  {formatSpeedNumber(sliderSpeedKmh, lang)}
+                </span>
+                <span className="text-xs font-medium text-[#9299A6]">km/h</span>
+                {sliderPace && (
+                  <span className="text-xs font-medium tabular-nums text-[#9299A6]">
+                    ({sliderPace} min/km)
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChangeSliderSpeed(roundTenth(sliderSpeedKmh - paceSlider.step_kmh))
+                  }
+                  disabled={sliderSpeedKmh <= paceSlider.min_kmh + 1e-6}
+                  aria-label={t.preview.decreaseSpeedAria}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#232832] bg-[#0A0B0D] text-[#F7F8FA] transition active:scale-95 hover:border-[#343B49] disabled:opacity-35 disabled:pointer-events-none"
+                >
+                  <Minus className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                <input
+                  id={sliderId}
+                  type="range"
+                  min={paceSlider.min_kmh}
+                  max={paceSlider.max_kmh}
+                  step={paceSlider.step_kmh}
+                  value={sliderSpeedKmh}
+                  onChange={(e) => onChangeSliderSpeed(Number.parseFloat(e.target.value))}
+                  aria-valuetext={`${formatSpeedNumber(sliderSpeedKmh, lang)} km/h`}
+                  className="pace-range-slider flex-1"
+                  style={{
+                    background: `linear-gradient(to right, #FF4D1A 0%, #FF4D1A ${sliderPct}%, #232832 ${sliderPct}%, #232832 100%)`,
+                  }}
+                />
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChangeSliderSpeed(roundTenth(sliderSpeedKmh + paceSlider.step_kmh))
+                  }
+                  disabled={sliderSpeedKmh >= paceSlider.max_kmh - 1e-6}
+                  aria-label={t.preview.increaseSpeedAria}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#232832] bg-[#0A0B0D] text-[#F7F8FA] transition active:scale-95 hover:border-[#343B49] disabled:opacity-35 disabled:pointer-events-none"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="flex justify-between px-11 text-[11px] tabular-nums text-[#6E7685]">
+                <span>{formatSpeedNumber(paceSlider.min_kmh, lang)} km/h</span>
+                <span>{formatSpeedNumber(paceSlider.max_kmh, lang)} km/h</span>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Swiss Split-Sheet */}
@@ -235,7 +344,13 @@ export function WorkoutPreview({
                     )}
                   </div>
 
-                  <div className="shrink-0 text-right">
+                  <div
+                    className={`shrink-0 text-right ${
+                      pace && (pace.includes("/") || pace.includes("–"))
+                        ? "min-w-[8.25rem]"
+                        : "min-w-[5.75rem]"
+                    }`}
+                  >
                     <p className="text-sm font-bold tabular-nums text-[#F7F8FA]">
                       {speed.speedValue}
                       {speed.speedUnit && (
@@ -256,9 +371,9 @@ export function WorkoutPreview({
                         </span>
                       )}
                     </p>
-                    {showPace && pace && (
-                      <p className="mt-0.5 text-[11px] font-medium tabular-nums text-[#9299A6]">
-                        ({pace})
+                    {pace && (
+                      <p className="mt-0.5 h-4 whitespace-nowrap text-[11px] font-medium leading-4 tabular-nums text-[#9299A6]">
+                        {showPace ? `(${pace})` : ""}
                       </p>
                     )}
                   </div>

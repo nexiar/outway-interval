@@ -52,6 +52,10 @@ export const en = {
     hidePaceAria: "Hide min/km pace",
     intensityOverviewAria: "Intensity overview",
     workoutSegmentsAria: "Workout segments",
+    intervalSpeed: "Interval speed",
+    resetSpeed: (formatted: string) => `Reset ${formatted}`,
+    decreaseSpeedAria: "Decrease interval speed by 0.1 km/h",
+    increaseSpeedAria: "Increase interval speed by 0.1 km/h",
     startWorkout: "Start workout",
   },
   timer: {
