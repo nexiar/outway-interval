@@ -202,9 +202,9 @@ class TestSeedMafTest:
             (0, 240, "warmup", "6,0 km/h · 1% lutning"),
             (240, 480, "warmup", "8,5 km/h · 1% lutning"),
             (480, 720, "warmup", "9,5 km/h · 1% lutning"),
-            (720, 1320, "work", "10,2 km/h · 1% lutning"),
-            (1320, 1920, "work", "10,7 km/h · 1% lutning"),
-            (1920, 2520, "work", "11,2 km/h · 1% lutning"),
+            (720, 1320, "work", "10,0 km/h · 1% lutning"),
+            (1320, 1920, "work", "10,4 km/h · 1% lutning"),
+            (1920, 2520, "work", "10,7 km/h · 1% lutning"),
             (2520, 2820, "cooldown", "9,0 km/h · 0,5% lutning"),
             (2820, 3000, "cooldown", "5,5 km/h · 0% lutning"),
         ]

@@ -5,8 +5,8 @@
     "sv": "MAF-aerobtest"
   },
   "description": {
-    "en": "50 min aerobic benchmark workout based on the Maffetone method (180 minus age). Progressive warmup, 30 min aerobic build (10.2 → 11.2 km/h) staying strictly below MAF heart rate cap, and gentle cooldown.",
-    "sv": "50 min aerobt referenspass baserat på Maffetone-metoden (180 minus ålder). Progressiv uppvärmning, 30 min aerob uppbyggnad (10,2 → 11,2 km/h) strikt under MAF-pulstaket och lugn nedvarvning."
+    "en": "50 min aerobic benchmark workout based on the Maffetone method (180 minus age). Progressive warmup, 30 min aerobic build (10.0 → 10.7 km/h) staying strictly below your aerobic heart rate cap, and gentle cooldown.",
+    "sv": "50 min aerobt referenspass baserat på Maffetone-metoden (180 minus ålder). Progressiv uppvärmning, 30 min aerob uppbyggnad (10,0 → 10,7 km/h) strikt under ditt aeroba pulstak och lugn nedvarvning."
   },
   "difficulty": 3,
   "segments": [
@@ -65,8 +65,8 @@
       },
       "duration_seconds": 600,
       "target_speed": {
-        "en": "10.2 km/h · 1% incline",
-        "sv": "10,2 km/h · 1% lutning"
+        "en": "10.0 km/h · 1% incline",
+        "sv": "10,0 km/h · 1% lutning"
       },
       "phase": "work",
       "notes": {
@@ -81,8 +81,8 @@
       },
       "duration_seconds": 600,
       "target_speed": {
-        "en": "10.7 km/h · 1% incline",
-        "sv": "10,7 km/h · 1% lutning"
+        "en": "10.4 km/h · 1% incline",
+        "sv": "10,4 km/h · 1% lutning"
       },
       "phase": "work",
       "notes": {
@@ -97,8 +97,8 @@
       },
       "duration_seconds": 600,
       "target_speed": {
-        "en": "11.2 km/h · 1% incline",
-        "sv": "11,2 km/h · 1% lutning"
+        "en": "10.7 km/h · 1% incline",
+        "sv": "10,7 km/h · 1% lutning"
       },
       "phase": "work",
       "notes": {
