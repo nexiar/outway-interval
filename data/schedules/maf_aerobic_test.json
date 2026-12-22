@@ -113,8 +113,8 @@
       },
       "duration_seconds": 300,
       "target_speed": {
-        "en": "9.0 km/h · 0.5% incline",
-        "sv": "9,0 km/h · 0,5% lutning"
+        "en": "9.0 km/h · 1% incline",
+        "sv": "9,0 km/h · 1% lutning"
       },
       "phase": "cooldown",
       "notes": {
@@ -129,8 +129,8 @@
       },
       "duration_seconds": 180,
       "target_speed": {
-        "en": "5.5 km/h · 0% incline",
-        "sv": "5,5 km/h · 0% lutning"
+        "en": "5.5 km/h · 1% incline",
+        "sv": "5,5 km/h · 1% lutning"
       },
       "phase": "cooldown",
       "notes": {
